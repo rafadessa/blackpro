@@ -248,7 +248,7 @@ const TUTORIAL_STEPS = [
     step: 1,
     title: 'Conecte o WhatsApp de Vendas e o de Suporte',
     description:
-      'Acesse a aba Canais, gere o QR Code e escaneie com o WhatsApp de Vendas (atendimento, logos, testes de 1h e Pix). Conecte também o de Suporte se tiver um segundo número para clientes ativos. Ao conectar pela 1ª vez, seu teste grátis de 24h começa automaticamente.',
+      'Acesse a aba Canais, gere o QR Code e escaneie com o WhatsApp de Vendas (atendimento, logos, testes de 1h e Pix). Conecte também o de Suporte se tiver um segundo número para clientes ativos.',
     to: '/canais' as const,
     cta: 'Abrir Canais',
     icon: Radio,
@@ -1025,9 +1025,16 @@ function Operation() {
                               Áudio ativo atualmente:
                             </span>
                             <audio
+                              key={`${slot}-${currentAudio.url}-${audioCacheBust}`}
                               controls
-                              src={`${currentAudio.url}?t=${audioCacheBust}`}
+                              preload="metadata"
+                              src={`${currentAudio.url}${currentAudio.url.includes('?') ? '&' : '?'}t=${audioCacheBust}`}
                               className="w-full h-9"
+                              onError={() =>
+                                toast.error(
+                                  `Não foi possível reproduzir o áudio (${currentAudio.filename}). Envie ou grave um novo áudio.`
+                                )
+                              }
                             />
                           </div>
                         )}
