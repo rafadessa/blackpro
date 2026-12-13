@@ -37,7 +37,10 @@ import { JoseResellers } from '@/components/jose-resellers';
 import { JoseAds } from '@/components/jose-ads';
 import { joseHead } from '@/lib/jose-head';
 
-const API_BASE = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 const labels: Record<string, string> = {
   ativacoes: 'Ativações',
@@ -48,7 +51,7 @@ const labels: Record<string, string> = {
   tutorial: 'Tutorial',
   personalizacoes: 'Personalizações',
   novidades: 'Novidades',
-  'gestor-jose': 'Gestor José',
+  'gestor-jose': 'Gestor Sérgio',
 };
 
 type LeadStats = {
@@ -60,15 +63,15 @@ type LeadStats = {
 
 type CustomPrices = {
   1: { 1: number; 3: number; 6: number; 12: number };
-  2: { 1: number; 3: number; 6: number; 12: number };
-  3: { 1: number };
+  2: { 1: number; 3: number; 6: number; 12?: number };
+  3: { 1: number; 3: number; 6: number };
   4: { 1: number };
 };
 
 type PromoPrices = {
   1: { 1: string; 3: string; 6: string; 12: string };
   2: { 1: string; 3: string; 6: string; 12: string };
-  3: { 1: string };
+  3: { 1: string; 3: string; 6: string };
   4: { 1: string };
 };
 
@@ -100,16 +103,16 @@ type DraftRecording = {
 };
 
 const DEFAULT_PRICES: CustomPrices = {
-  1: { 1: 29.9, 3: 74.9, 6: 149.9, 12: 279.9 },
-  2: { 1: 50.0, 3: 149.9, 6: 299.9, 12: 499.9 },
-  3: { 1: 70.0 },
-  4: { 1: 90.0 },
+  1: { 1: 20.0, 3: 60.0, 6: 120.0, 12: 200.0 },
+  2: { 1: 35.0, 3: 110.0, 6: 180.0 },
+  3: { 1: 50.0, 3: 150.0, 6: 300.0 },
+  4: { 1: 60.0 },
 };
 
 const EMPTY_PROMO_PRICES: PromoPrices = {
   1: { 1: '', 3: '', 6: '', 12: '' },
   2: { 1: '', 3: '', 6: '', 12: '' },
-  3: { 1: '' },
+  3: { 1: '', 3: '', 6: '' },
   4: { 1: '' },
 };
 
@@ -155,6 +158,38 @@ const RECOVERY_AUDIENCE_OPTIONS: {
   { value: 'app_only', label: 'Escolheu app sem testar' },
 ];
 
+function mapPricesFromApi(raw: any): CustomPrices {
+  const n = (v: any, fallback: number) => {
+    if (v === '' || v === null || v === undefined) return fallback;
+    const parsed = Number(String(v).replace(',', '.'));
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+  return {
+    1: {
+      1: n(raw?.[1]?.[1], DEFAULT_PRICES[1][1]),
+      3: n(raw?.[1]?.[3], DEFAULT_PRICES[1][3]),
+      6: n(raw?.[1]?.[6], DEFAULT_PRICES[1][6]),
+      12: n(raw?.[1]?.[12], DEFAULT_PRICES[1][12]),
+    },
+    2: {
+      1: n(raw?.[2]?.[1], DEFAULT_PRICES[2][1]),
+      3: n(raw?.[2]?.[3], DEFAULT_PRICES[2][3]),
+      6: n(raw?.[2]?.[6], DEFAULT_PRICES[2][6]),
+      ...(raw?.[2]?.[12] !== undefined && raw?.[2]?.[12] !== null && raw?.[2]?.[12] !== ''
+        ? { 12: n(raw?.[2]?.[12], 0) }
+        : {}),
+    },
+    3: {
+      1: n(raw?.[3]?.[1], DEFAULT_PRICES[3][1]),
+      3: n(raw?.[3]?.[3], DEFAULT_PRICES[3][3]),
+      6: n(raw?.[3]?.[6], DEFAULT_PRICES[3][6]),
+    },
+    4: {
+      1: n(raw?.[4]?.[1], DEFAULT_PRICES[4][1]),
+    },
+  };
+}
+
 function mapPromoFromApi(raw: any): PromoPrices {
   const s = (v: any) => (v !== null && v !== undefined && v !== '' ? String(v) : '');
   return {
@@ -170,7 +205,11 @@ function mapPromoFromApi(raw: any): PromoPrices {
       6: s(raw?.[2]?.[6]),
       12: s(raw?.[2]?.[12]),
     },
-    3: { 1: s(raw?.[3]?.[1]) },
+    3: {
+      1: s(raw?.[3]?.[1]),
+      3: s(raw?.[3]?.[3]),
+      6: s(raw?.[3]?.[6]),
+    },
     4: { 1: s(raw?.[4]?.[1]) },
   };
 }
@@ -218,7 +257,7 @@ const TUTORIAL_STEPS = [
     step: 2,
     title: 'Configure Mercado Pago, WhatsApp Humano e Gestor Externo',
     description:
-      'Na aba Gestor, cole seu Access Token do Mercado Pago (para gerar Pix e ativar na NATV sozinho) e cadastre seu WhatsApp humano para receber alertas de vendas, MAC do HD Player, pedidos de atendente e aviso automático quando seus créditos NATV chegarem a 3. Se usa Inove ou Notifique, conecte aqui para sincronizar sem duplicar.',
+      'Na aba Gestor, cole seu Access Token do Mercado Pago (para gerar Pix e ativar no Sigma sozinho) e cadastre seu WhatsApp humano para receber alertas de vendas, MAC do HD Player, pedidos de atendente e aviso automático quando seus créditos Sigma chegarem a 3. Se usa Notifique ou Inove, conecte aqui para sincronizar sem duplicar.',
     to: '/gestor' as const,
     cta: 'Abrir Gestor',
     icon: Settings2,
@@ -227,7 +266,7 @@ const TUTORIAL_STEPS = [
     step: 3,
     title: 'Apps, Logos e Domínio do HD Player',
     description:
-      'Em Apps & Logos, defina a ordem dos aplicativos para Samsung, LG, Roku e Android/TV Box. No final da página, escolha o domínio/host do HD Player (cp04.org, 1l03.org, kx85.org, te10.org, yt41.org) ou cadastre o seu domínio personalizado.',
+      'Em Apps & Logos, defina a ordem dos aplicativos para Samsung, LG, Roku e Android/TV Box. No final da página, escolha o domínio/host padrão ou cadastre o seu domínio personalizado.',
     to: '/apps' as const,
     cta: 'Abrir Apps & Logos',
     icon: Grid2X2,
@@ -236,7 +275,7 @@ const TUTORIAL_STEPS = [
     step: 4,
     title: 'Defina o nome do assistente, preços e promoções',
     description:
-      'Em Personalizações, escolha o nome do assistente (ex.: José, Ana, Carlos), a voz ou grave seu próprio áudio de remarketing, ajuste os valores de 1 a 4 telas e ative o Modo Promocional sempre que quiser destacar descontos nas conversas, no follow-up e no Pix.',
+      'Em Personalizações, escolha o nome do assistente (ex.: Sérgio, Ana, Carlos), a voz ou grave seu próprio áudio de remarketing, ajuste os valores de 1 a 4 telas e ative o Modo Promocional sempre que quiser destacar descontos nas conversas, no follow-up e no Pix.',
     to: '/operacao/$section' as const,
     params: { section: 'personalizacoes' },
     cta: 'Abrir Personalizações',
@@ -244,12 +283,12 @@ const TUTORIAL_STEPS = [
   },
   {
     step: 5,
-    title: 'Sincronize seus clientes no Gestor José',
+    title: 'Sincronize seus clientes no Gestor Sérgio',
     description:
-      'No Gestor José, clique em Sincronizar para puxar sua base ativa da NATV (ou importe do Inove/Notifique sem duplicar). Configure a mensagem de boas-vindas com imagem e os avisos automáticos de vencimento via Pix.',
+      'No Gestor Sérgio, clique em Sincronizar para puxar sua base ativa do Sigma ou do Notifique (ou importe sem duplicar). Configure a mensagem de boas-vindas com imagem e os avisos automáticos de vencimento via Pix.',
     to: '/operacao/$section' as const,
     params: { section: 'gestor-jose' },
-    cta: 'Abrir Gestor José',
+    cta: 'Abrir Gestor Sérgio',
     icon: Users,
   },
   {
@@ -266,7 +305,7 @@ const TUTORIAL_STEPS = [
     step: 7,
     title: 'Conecte o Meta Pixel (CAPI) para seus anúncios',
     description:
-      'Na aba Ads, informe seu Pixel ID e Token CAPI para o José enviar automaticamente os eventos de Lead, Teste Iniciado (StartTrial) e Venda Confirmada (Purchase) com valor real direto para o Meta Ads.',
+      'Na aba Ads, informe seu Pixel ID e Token CAPI para o Sérgio enviar automaticamente os eventos de Lead, Teste Iniciado (StartTrial) e Venda Confirmada (Purchase) com valor real direto para o Meta Ads.',
     to: '/operacao/$section' as const,
     params: { section: 'ads' },
     cta: 'Abrir Ads',
@@ -276,7 +315,7 @@ const TUTORIAL_STEPS = [
     step: 8,
     title: 'Acompanhe tudo ao vivo em Conversas',
     description:
-      'Em Conversas você acompanha os atendimentos em tempo real, gera testes manuais ou adiciona tempo. No Suporte, se você responder pelo celular ou painel, a IA pausa automaticamente para você assumir.',
+      'Em Conversas você acompanha os atendimentos em tempo real, gera testes manuais ou adiciona dias de cortesia. No Suporte, se você responder pelo celular ou painel, a IA pausa automaticamente para você assumir.',
     to: '/conversas' as const,
     cta: 'Abrir Conversas',
     icon: MessageSquare,
@@ -287,7 +326,7 @@ export const Route = createFileRoute('/_authenticated/operacao/$section')({
   head: ({ params }) =>
     joseHead(
       labels[params.section] ?? 'Operação',
-      `Acompanhe ${labels[params.section] ?? 'sua operação'} no José.`
+      `Acompanhe ${labels[params.section] ?? 'sua operação'} no Sérgio.`
     ),
   component: Operation,
 });
@@ -307,7 +346,7 @@ function Operation() {
   });
 
   // Estados da aba Personalizações (+ Voz do Áudio + Preços Promocionais)
-  const [botName, setBotName] = useState('José');
+  const [botName, setBotName] = useState('Sérgio');
   const [audioVoice, setAudioVoice] = useState<AudioVoice>('male');
   const [prices, setPrices] = useState<CustomPrices>(DEFAULT_PRICES);
   const [promoActive, setPromoActive] = useState(false);
@@ -339,7 +378,6 @@ function Operation() {
   const [loadingFollowup, setLoadingFollowup] = useState(false);
   const [savingFollowup, setSavingFollowup] = useState(false);
 
-  // Encerra microfone se o usuário sair da tela durante uma gravação
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -415,7 +453,7 @@ function Operation() {
         if (customRes.ok && active) {
           const data = await customRes.json();
           if (data.bot_name) setBotName(data.bot_name);
-          if (data.prices) setPrices(data.prices);
+          if (data.prices) setPrices(mapPricesFromApi(data.prices));
           setPromoActive(Boolean(data.promo_active));
           if (data.promo_prices) setPromoPrices(mapPromoFromApi(data.promo_prices));
           const voice = data?.followup_settings?.audio_voice;
@@ -579,7 +617,7 @@ function Operation() {
       if (res.ok) {
         discardDraft(slot);
         await refreshServerAudios(token);
-        toast.success('Seu áudio próprio foi salvo! O José já vai usar ele no remarketing.');
+        toast.success('Seu áudio próprio foi salvo! O Sérgio já vai usar ele no remarketing.');
       } else {
         toast.error(data.error || 'Erro ao salvar áudio no servidor.');
       }
@@ -670,7 +708,7 @@ function Operation() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          bot_name: botName.trim() || 'José',
+          bot_name: botName.trim() || 'Sérgio',
           audio_voice: audioVoice,
           prices,
           promo_active: promoActive,
@@ -769,7 +807,7 @@ function Operation() {
       const data = await res.json();
       setRecoveryMsg(data.message || data.error || 'Recuperação iniciada.');
     } catch {
-      setRecoveryMsg('Erro ao conectar com a API do José.');
+      setRecoveryMsg('Erro ao conectar com a API do Sérgio.');
     } finally {
       setRecovering(false);
     }
@@ -791,6 +829,11 @@ function Operation() {
       subtitle: 'Enviado para leads que chamaram no WhatsApp mas não geraram teste.',
     },
   ];
+
+  const inputClass =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none';
+  const promoInputClass =
+    'w-full rounded-lg border border-emerald-400 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 placeholder:text-emerald-700/50 focus:border-emerald-600 focus:outline-none';
 
   return (
     <JoseShell>
@@ -822,7 +865,7 @@ function Operation() {
       {section === 'tutorial' && (
         <section className="space-y-4">
           <div className="panel p-4 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div className="text-sm">
               <strong>Dica rápida:</strong> siga os passos na ordem abaixo. Assim que o
               WhatsApp de Vendas estiver conectado, o assistente já começa a responder,
@@ -840,10 +883,10 @@ function Operation() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-400">
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">
                         Passo {item.step}
                       </span>
-                      <Icon className="w-5 h-5 opacity-70" />
+                      <Icon className="w-5 h-5 text-blue-600 opacity-80" />
                     </div>
                     <h3 className="text-base font-semibold">{item.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
@@ -870,14 +913,14 @@ function Operation() {
         <section className="space-y-6">
           {loadingCustom ? (
             <div className="panel p-8 flex items-center justify-center gap-2 text-sm opacity-75">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
               Carregando personalizações...
             </div>
           ) : (
             <>
               <div className="panel p-5 space-y-5">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-5 h-5 text-amber-400" />
+                  <Bot className="w-5 h-5 text-blue-600" />
                   <h2 className="text-base font-semibold">Identidade do Assistente</h2>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -887,31 +930,31 @@ function Operation() {
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label className="text-xs font-medium opacity-80 block mb-1.5">
+                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                       Nome do assistente
                     </label>
                     <input
                       type="text"
                       value={botName}
                       onChange={(e) => setBotName(e.target.value)}
-                      placeholder="Ex: José, Ana, Carlos..."
-                      className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
+                      placeholder="Ex: Sérgio, Ana, Carlos..."
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium opacity-80 flex items-center gap-1.5 mb-1.5">
-                      <Mic className="w-3.5 h-3.5 text-amber-400" />
+                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
+                      <Mic className="w-3.5 h-3.5 text-blue-600" />
                       Voz padrão dos áudios de remarketing
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setAudioVoice('male')}
-                        className={`rounded-md border px-3 py-2 text-sm font-medium transition ${
+                        className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
                           audioVoice === 'male'
-                            ? 'border-amber-400 bg-amber-500/15 text-amber-300'
-                            : 'border-white/15 bg-black/30 text-muted-foreground hover:border-white/30'
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                            : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                         }`}
                       >
                         🎙️ Masculina
@@ -919,10 +962,10 @@ function Operation() {
                       <button
                         type="button"
                         onClick={() => setAudioVoice('female')}
-                        className={`rounded-md border px-3 py-2 text-sm font-medium transition ${
+                        className={`rounded-lg border px-3 py-2 text-sm font-semibold transition ${
                           audioVoice === 'female'
-                            ? 'border-amber-400 bg-amber-500/15 text-amber-300'
-                            : 'border-white/15 bg-black/30 text-muted-foreground hover:border-white/30'
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                            : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                         }`}
                       >
                         🎙️ Feminina
@@ -935,7 +978,7 @@ function Operation() {
               {/* Gravador de Áudio Próprio de Remarketing */}
               <div className="panel p-5 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-emerald-400" />
+                  <Mic className="w-5 h-5 text-blue-600" />
                   <div>
                     <h2 className="text-base font-semibold">Gravar Meu Próprio Áudio (Opcional)</h2>
                     <p className="text-xs text-muted-foreground">
@@ -958,7 +1001,7 @@ function Operation() {
                     return (
                       <div
                         key={slot}
-                        className="rounded-xl border border-white/10 bg-black/25 p-4 space-y-3"
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -966,17 +1009,16 @@ function Operation() {
                             <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                               isCustomActive
-                                ? 'bg-emerald-500/15 text-emerald-400'
-                                : 'bg-white/10 text-muted-foreground'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-blue-100 text-blue-700'
                             }`}
                           >
                             {isCustomActive ? 'Áudio próprio' : 'Voz padrão'}
                           </span>
                         </div>
 
-                        {/* Player do áudio ativo no servidor */}
                         {currentAudio?.url && !draft && (
                           <div className="space-y-1">
                             <span className="text-[11px] text-muted-foreground block">
@@ -990,10 +1032,9 @@ function Operation() {
                           </div>
                         )}
 
-                        {/* Prévia da gravação recém-feita */}
                         {draft && (
-                          <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-2.5">
-                            <span className="text-xs font-medium text-emerald-300 block">
+                          <div className="rounded-lg border border-blue-300 bg-blue-50/80 p-3 space-y-2.5">
+                            <span className="text-xs font-semibold text-blue-800 block">
                               Prévia da sua gravação:
                             </span>
                             <audio controls src={draft.url} className="w-full h-9" />
@@ -1001,6 +1042,7 @@ function Operation() {
                               <Button
                                 type="button"
                                 size="sm"
+                                className="brand-button"
                                 disabled={isBusy}
                                 onClick={() => uploadAudioBlob(slot, draft.blob, draft.ext)}
                               >
@@ -1025,7 +1067,6 @@ function Operation() {
                           </div>
                         )}
 
-                        {/* Botões de ação (Gravar / Parar / Upload / Voltar pro padrão) */}
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                           {isRecordingThis ? (
                             <button
@@ -1045,16 +1086,16 @@ function Operation() {
                               disabled={Boolean(recordingSlot) || isBusy}
                               onClick={() => startRecording(slot)}
                             >
-                              <Mic className="w-3.5 h-3.5 mr-1 text-emerald-400" />
+                              <Mic className="w-3.5 h-3.5 mr-1 text-blue-600" />
                               Gravar áudio
                             </Button>
                           )}
 
                           <label
-                            className={`inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-medium transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition ${
                               Boolean(recordingSlot) || isBusy
                                 ? 'opacity-50 pointer-events-none'
-                                : 'cursor-pointer hover:border-white/30'
+                                : 'cursor-pointer hover:bg-slate-50'
                             }`}
                           >
                             <Upload className="w-3.5 h-3.5" />
@@ -1076,7 +1117,7 @@ function Operation() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => resetToDefaultAudio(slot)}
-                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-amber-300 ml-auto"
+                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-blue-700 ml-auto"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               Usar voz padrão
@@ -1092,10 +1133,14 @@ function Operation() {
               <div className="panel p-5 space-y-5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <DollarSign className="w-5 h-5 text-amber-400" />
+                    <DollarSign className="w-5 h-5 text-blue-600" />
                     <h2 className="text-base font-semibold">Tabela de Preços (R$)</h2>
                   </div>
-                  <Button onClick={saveCustomizations} disabled={savingCustom}>
+                  <Button
+                    className="brand-button"
+                    onClick={saveCustomizations}
+                    disabled={savingCustom}
+                  >
                     {savingCustom ? (
                       <Loader2 className="w-4 h-4 animate-spin mr-1" />
                     ) : (
@@ -1109,14 +1154,14 @@ function Operation() {
                 <div
                   className={`rounded-xl border p-4 flex items-center justify-between gap-3 flex-wrap transition ${
                     promoActive
-                      ? 'border-emerald-500/40 bg-emerald-500/10'
-                      : 'border-white/10 bg-black/20'
+                      ? 'border-emerald-500/40 bg-emerald-50'
+                      : 'border-slate-200 bg-slate-50'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <Tag
                       className={`w-4 h-4 mt-0.5 shrink-0 ${
-                        promoActive ? 'text-emerald-400' : 'text-amber-400'
+                        promoActive ? 'text-emerald-600' : 'text-blue-600'
                       }`}
                     />
                     <div>
@@ -1133,20 +1178,21 @@ function Operation() {
                     onClick={() => setPromoActive((v) => !v)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       promoActive
-                        ? 'bg-emerald-500 text-black'
-                        : 'border border-white/15 bg-black/30 text-white/80 hover:bg-white/10'
+                        ? 'bg-emerald-600 text-white'
+                        : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     {promoActive ? 'Promoção ATIVA' : 'Ativar promoção'}
                   </button>
                 </div>
 
+                {/* 1 Tela */}
                 <div className="space-y-3">
                   <strong className="text-sm block">1 Tela</strong>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {([1, 3, 6, 12] as const).map((m) => (
                       <div key={`1-${m}`} className="space-y-1.5">
-                        <label className="text-xs opacity-75 block">
+                        <label className="text-xs font-medium text-slate-600 block">
                           {m === 1 ? 'Mensal' : m === 3 ? 'Trimestral' : m === 6 ? 'Semestral' : 'Anual'}
                         </label>
                         <input
@@ -1154,7 +1200,7 @@ function Operation() {
                           step="0.01"
                           value={prices[1][m]}
                           onChange={(e) => updatePrice(1, m, e.target.value)}
-                          className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
+                          className={inputClass}
                         />
                         {promoActive && (
                           <input
@@ -1163,7 +1209,7 @@ function Operation() {
                             placeholder="Promo (opcional)"
                             value={promoPrices[1][m]}
                             onChange={(e) => updatePromoPrice(1, m, e.target.value)}
-                            className="w-full rounded-md border border-emerald-500/40 bg-emerald-950/20 px-3 py-1.5 text-xs text-emerald-300 placeholder:text-emerald-300/40"
+                            className={promoInputClass}
                           />
                         )}
                       </div>
@@ -1171,20 +1217,28 @@ function Operation() {
                   </div>
                 </div>
 
+                {/* 2 Telas */}
                 <div className="space-y-3">
                   <strong className="text-sm block">2 Telas</strong>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {([1, 3, 6, 12] as const).map((m) => (
                       <div key={`2-${m}`} className="space-y-1.5">
-                        <label className="text-xs opacity-75 block">
-                          {m === 1 ? 'Mensal' : m === 3 ? 'Trimestral' : m === 6 ? 'Semestral' : 'Anual'}
+                        <label className="text-xs font-medium text-slate-600 block">
+                          {m === 1
+                            ? 'Mensal'
+                            : m === 3
+                              ? 'Trimestral'
+                              : m === 6
+                                ? 'Semestral'
+                                : 'Anual (opcional)'}
                         </label>
                         <input
                           type="number"
                           step="0.01"
-                          value={prices[2][m]}
+                          placeholder={m === 12 ? 'Opcional' : undefined}
+                          value={prices[2][m] ?? ''}
                           onChange={(e) => updatePrice(2, m, e.target.value)}
-                          className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
+                          className={inputClass}
                         />
                         {promoActive && (
                           <input
@@ -1193,7 +1247,7 @@ function Operation() {
                             placeholder="Promo (opcional)"
                             value={promoPrices[2][m]}
                             onChange={(e) => updatePromoPrice(2, m, e.target.value)}
-                            className="w-full rounded-md border border-emerald-500/40 bg-emerald-950/20 px-3 py-1.5 text-xs text-emerald-300 placeholder:text-emerald-300/40"
+                            className={promoInputClass}
                           />
                         )}
                       </div>
@@ -1201,35 +1255,47 @@ function Operation() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 max-w-md">
-                  <div className="space-y-1.5">
-                    <label className="text-xs opacity-75 block">3 Telas (Mensal)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={prices[3][1]}
-                      onChange={(e) => updatePrice(3, 1, e.target.value)}
-                      className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-                    />
-                    {promoActive && (
-                      <input
-                        type="number"
-                        step="0.01"
-                        placeholder="Promo (opcional)"
-                        value={promoPrices[3][1]}
-                        onChange={(e) => updatePromoPrice(3, 1, e.target.value)}
-                        className="w-full rounded-md border border-emerald-500/40 bg-emerald-950/20 px-3 py-1.5 text-xs text-emerald-300 placeholder:text-emerald-300/40"
-                      />
-                    )}
+                {/* 3 Telas (Mensal, Trimestral, Semestral) */}
+                <div className="space-y-3">
+                  <strong className="text-sm block">3 Telas</strong>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-2xl">
+                    {([1, 3, 6] as const).map((m) => (
+                      <div key={`3-${m}`} className="space-y-1.5">
+                        <label className="text-xs font-medium text-slate-600 block">
+                          {m === 1 ? 'Mensal' : m === 3 ? 'Trimestral' : 'Semestral'}
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={prices[3][m] ?? ''}
+                          onChange={(e) => updatePrice(3, m, e.target.value)}
+                          className={inputClass}
+                        />
+                        {promoActive && (
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder="Promo (opcional)"
+                            value={promoPrices[3][m]}
+                            onChange={(e) => updatePromoPrice(3, m, e.target.value)}
+                            className={promoInputClass}
+                          />
+                        )}
+                      </div>
+                    ))}
                   </div>
+                </div>
+
+                {/* 4 Telas */}
+                <div className="grid grid-cols-2 gap-3 max-w-xs">
                   <div className="space-y-1.5">
-                    <label className="text-xs opacity-75 block">4 Telas (Mensal)</label>
+                    <label className="text-xs font-medium text-slate-600 block">4 Telas (Mensal)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={prices[4][1]}
                       onChange={(e) => updatePrice(4, 1, e.target.value)}
-                      className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                     {promoActive && (
                       <input
@@ -1238,7 +1304,7 @@ function Operation() {
                         placeholder="Promo (opcional)"
                         value={promoPrices[4][1]}
                         onChange={(e) => updatePromoPrice(4, 1, e.target.value)}
-                        className="w-full rounded-md border border-emerald-500/40 bg-emerald-950/20 px-3 py-1.5 text-xs text-emerald-300 placeholder:text-emerald-300/40"
+                        className={promoInputClass}
                       />
                     )}
                   </div>
@@ -1290,11 +1356,10 @@ function Operation() {
 
       {section === 'follow-up' && (
         <div className="space-y-4 mb-4">
-          {/* Público-alvo do Follow-up Automático */}
           <section className="panel p-5 space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-amber-400" />
+                <Target className="w-5 h-5 text-blue-600" />
                 <div>
                   <h2 className="text-base font-semibold">Público do Follow-Up Automático</h2>
                   <p className="text-xs text-muted-foreground">
@@ -1302,7 +1367,11 @@ function Operation() {
                   </p>
                 </div>
               </div>
-              <Button onClick={saveFollowupSettings} disabled={savingFollowup || loadingFollowup}>
+              <Button
+                className="brand-button"
+                onClick={saveFollowupSettings}
+                disabled={savingFollowup || loadingFollowup}
+              >
                 {savingFollowup ? (
                   <Loader2 className="w-4 h-4 animate-spin mr-1" />
                 ) : (
@@ -1328,8 +1397,8 @@ function Operation() {
                       onClick={() => setFollowupAudience(opt.value)}
                       className={`text-left rounded-xl border p-3.5 transition ${
                         selected
-                          ? 'border-amber-400 bg-amber-500/10'
-                          : 'border-white/10 bg-black/20 hover:border-white/25'
+                          ? 'border-blue-600 bg-blue-50'
+                          : 'border-slate-200 bg-white hover:border-blue-300'
                       }`}
                     >
                       <div className="text-sm font-semibold">{opt.label}</div>
@@ -1341,7 +1410,6 @@ function Operation() {
             )}
           </section>
 
-          {/* Disparo manual de recuperação */}
           <section className="panel">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
@@ -1359,10 +1427,10 @@ function Operation() {
                       key={opt.value}
                       type="button"
                       onClick={() => setRecoveryAudience(opt.value)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
-                          : 'border-white/15 bg-black/20 text-muted-foreground hover:border-white/30'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
                       {opt.label}
@@ -1376,7 +1444,7 @@ function Operation() {
                 value={customMessage}
                 onChange={(e) => setCustomMessage(e.target.value)}
                 placeholder="Opcional: escreva sua mensagem personalizada aqui..."
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
               />
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -1384,7 +1452,7 @@ function Operation() {
                   type="button"
                   onClick={handleRecoveryBlast}
                   disabled={recovering}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="brand-button inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50"
                 >
                   <Send size={15} />
                   {recovering ? 'Iniciando disparos...' : 'Tentativa de recuperação'}
