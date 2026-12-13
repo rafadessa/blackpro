@@ -1,4 +1,7 @@
-export const JOSE_BACKEND_URL = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+export const JOSE_BACKEND_URL = (
+  import.meta.env.VITE_API_URL || 'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
+
 export function joseBackendHeaders(token: string) {
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 }
