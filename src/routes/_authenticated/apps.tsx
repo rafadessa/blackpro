@@ -65,6 +65,7 @@ const DEVICES: { key: DeviceKey; label: string }[] = [
 ];
 
 const DEFAULT_HD_PLAYER_HOSTS = [
+  'http://plus.lat',
   'http://bsinxx.cc',
   'http://cp04.org',
   'http://1l03.org',
@@ -86,6 +87,154 @@ const EMPTY_CONFIG: AppsConfig = {
 };
 
 const PANEL_APP_PRESETS: PanelAppsPreset[] = [
+  {
+    id: 'sigma_default',
+    label: 'Painel Sigma Padrão / Plus',
+    description:
+      'Host http://plus.lat | Samsung & LG: Zuxo, Clouddy, Watch Hub | VIDAA & TVs antigas: Clouddy | Android: Downloader (8659974 Slim Smart, 3718531 Slim Ibo, 5897858 Slim XC Light) | iOS: http://slim.webplayer.top.',
+    server_host: 'http://plus.lat',
+    dns_stb: [
+      '162.212.154.241',
+      '49.13.95.95',
+      '65.108.245.51',
+      '5.161.202.43',
+    ],
+    downloader_code: '8659974',
+    apps: {
+      samsung: [
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions:
+            'Preencha: Campo 1: slim | Campo 2: usuário | Campo 3: senha.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Instale o Clouddy na loja da TV, crie sua conta e informe o e-mail para configuração.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Instale o Watch Hub na loja da TV e informe o código do provedor.',
+        },
+      ],
+      lg: [
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions:
+            'Preencha: Campo 1: slim | Campo 2: usuário | Campo 3: senha.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Instale o Clouddy na LG Content Store, crie sua conta e informe o e-mail para configuração.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Instale o Watch Hub na LG Content Store e informe o código do provedor.',
+        },
+      ],
+      roku: [
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions:
+            'Preencha: Campo 1: slim | Campo 2: usuário | Campo 3: senha.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Instale o Watch Hub na loja Roku e informe o código do provedor.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Instale o Clouddy na loja Roku, crie sua conta e informe o e-mail.',
+        },
+      ],
+      vidaa: [
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Para sistema VIDAA, utilize o Clouddy: instale na TV, crie a conta e informe o e-mail.',
+        },
+      ],
+      old_tvs: [
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Para TVs antigas TCL, Philco e Philips, indique o Clouddy (ou DNS STB / Smart UP: 162.212.154.241 | 49.13.95.95 | 65.108.245.51 | 5.161.202.43).',
+        },
+      ],
+      firestick: [
+        {
+          name: 'SLIM SMART (DOWNLOADER 8659974)',
+          logo: '',
+          instructions:
+            'Downloader: 8659974 - Slim Smart (PREFERÊNCIA) | 3718531 - Slim Ibo | 5897858 - Slim XC Light | Host: http://plus.lat.',
+        },
+        {
+          name: 'XCIPTV PLAYER',
+          logo: '',
+          instructions:
+            'Preencha: Campo 1: http://plus.lat | Campo 2: usuário | Campo 3: senha.',
+        },
+      ],
+      android: [
+        {
+          name: 'SLIM SMART (DOWNLOADER 8659974)',
+          logo: '',
+          instructions:
+            'Códigos Downloader: 8659974 - Slim Smart (PREFERÊNCIA) | 3718531 - Slim Ibo | 5897858 - Slim XC Light. Host: http://plus.lat.',
+        },
+        {
+          name: 'SLIM IBO (DOWNLOADER 3718531)',
+          logo: '',
+          instructions:
+            'Instale via Downloader código 3718531 e entre com usuário e senha.',
+        },
+        {
+          name: 'SLIM XC LIGHT (DOWNLOADER 5897858)',
+          logo: '',
+          instructions:
+            'Instale via Downloader código 5897858 e entre com usuário e senha.',
+        },
+      ],
+      ios: [
+        {
+          name: 'WEBPLAYER IOS (http://slim.webplayer.top)',
+          logo: '',
+          instructions:
+            'Acesse pelo navegador no iPhone/iPad: http://slim.webplayer.top com usuário e senha.',
+        },
+      ],
+      pc_xbox: [
+        {
+          name: 'WEBPLAYER (http://slim.webplayer.top)',
+          logo: '',
+          instructions:
+            'Acesse pelo navegador: http://slim.webplayer.top com usuário e senha.',
+        },
+        {
+          name: 'IPTV SMARTERS',
+          logo: '',
+          instructions:
+            'Campo 1: PlusTV | Campo 2: usuário | Campo 3: senha | Campo 4: http://plus.lat (Portugal: http://slimpt.site).',
+        },
+      ],
+    },
+  },
   {
     id: 'life_sigma',
     label: 'Life Sigma (life.sigma.vin)',
@@ -223,73 +372,6 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
       ],
     },
   },
-  {
-    id: 'sigma_default',
-    label: 'Painel Sigma Padrão',
-    description: 'Apps padrão (Zuxo Player, Watch Hub, HD Player, Clouddy).',
-    server_host: 'http://cp04.org',
-    apps: {
-      ...EMPTY_CONFIG,
-      samsung: [
-        {
-          name: 'ZUXO PLAYER',
-          logo: '',
-          instructions: 'Baixe na loja da TV Samsung e informe o código/usuário gerado.',
-        },
-        {
-          name: 'WATCH HUB',
-          logo: '',
-          instructions: 'Baixe o Watch Hub na loja da TV e use o código do provedor.',
-        },
-        {
-          name: 'CLOUDDY',
-          logo: '',
-          instructions: 'Crie uma conta no Clouddy e envie o e-mail para ativação.',
-        },
-      ],
-      lg: [
-        {
-          name: 'ZUXO PLAYER',
-          logo: '',
-          instructions: 'Baixe na LG Content Store e informe os dados de acesso.',
-        },
-        {
-          name: 'WATCH HUB',
-          logo: '',
-          instructions: 'Baixe o Watch Hub na LG Content Store e informe o código do provedor.',
-        },
-        {
-          name: 'CLOUDDY',
-          logo: '',
-          instructions: 'Crie uma conta no Clouddy e envie o e-mail para ativação.',
-        },
-      ],
-      roku: [
-        {
-          name: 'IBO PRO PLAYER',
-          logo: '',
-          instructions: 'Baixe na loja Roku e envie foto do MAC e Device Key.',
-        },
-        {
-          name: 'CLOUDDY',
-          logo: '',
-          instructions: 'Baixe na loja Roku, crie a conta e envie o e-mail.',
-        },
-      ],
-      android: [
-        {
-          name: 'HD PLAYER',
-          logo: '',
-          instructions: 'Baixe na Play Store ou Downloader e entre com usuário, senha e host.',
-        },
-        {
-          name: 'ZUXO PLAYER',
-          logo: '',
-          instructions: 'Baixe na Play Store e entre com os dados gerados.',
-        },
-      ],
-    },
-  },
 ];
 
 export const Route = createFileRoute('/_authenticated/apps')({
@@ -304,7 +386,7 @@ export const Route = createFileRoute('/_authenticated/apps')({
 function Apps() {
   const [config, setConfig] = useState<AppsConfig>(EMPTY_CONFIG);
   const [activeDevice, setActiveDevice] = useState<DeviceKey>('samsung');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('life_sigma');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('sigma_default');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -572,7 +654,7 @@ function Apps() {
                     }
                     className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-800 hover:bg-blue-100 cursor-pointer"
                   >
-                    Downloader Black Pro: <strong>{selectedPreset.downloader_code}</strong>
+                    Downloader: <strong>{selectedPreset.downloader_code}</strong>
                     <Copy className="w-3 h-3" />
                   </button>
                 )}
@@ -713,7 +795,7 @@ function Apps() {
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 type="text"
-                placeholder="Nome do app (ex: BLACK PRO)"
+                placeholder="Nome do app (ex: ZUXO PLAYER)"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className={fieldClass}
@@ -728,7 +810,7 @@ function Apps() {
             </div>
             <textarea
               rows={2}
-              placeholder="Instruções que o Sérgio deve passar ao cliente (ex: Código Downloader 1030537)"
+              placeholder="Instruções que o Sérgio deve passar ao cliente"
               value={newInstructions}
               onChange={(e) => setNewInstructions(e.target.value)}
               className={fieldClass}
@@ -748,7 +830,7 @@ function Apps() {
               </strong>
             </div>
             <p className="text-xs text-slate-500">
-              Host enviado pelo Sérgio nos aplicativos que pedem URL/DNS do servidor (ex: Black Pro, HD Player, XCIPTV).
+              Host enviado pelo Sérgio nos aplicativos que pedem URL/DNS do servidor (ex: http://plus.lat ou http://bsinxx.cc).
             </p>
             <div className="flex flex-wrap gap-2">
               <select
@@ -775,7 +857,7 @@ function Apps() {
               {isCustomHdHost && (
                 <input
                   type="url"
-                  placeholder="http://bsinxx.cc"
+                  placeholder="http://plus.lat"
                   value={hdHost}
                   onChange={(e) => setHdHost(e.target.value)}
                   className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
