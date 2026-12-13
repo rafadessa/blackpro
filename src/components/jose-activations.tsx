@@ -4,9 +4,10 @@ import { Zap, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useJose } from './jose-provider';
 import { PageHeading } from './jose-common';
 
-const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type CatalogItem = {
   id: string;
@@ -84,7 +85,10 @@ export function JoseActivations() {
       setMac('');
       setDeviceKey('');
       setEmail('');
-      setFeedback({ type: 'ok', text: 'Pedido enviado para a fila! O suporte já foi avisado no WhatsApp.' });
+      setFeedback({
+        type: 'ok',
+        text: 'Pedido enviado para a fila! O suporte já foi avisado no WhatsApp.',
+      });
       qc.invalidateQueries({ queryKey: ['activations-history'] });
     },
     onError: (err: Error) => {
@@ -96,17 +100,20 @@ export function JoseActivations() {
   const selectedApp = catalog.find((a) => a.id === selectedAppId) || catalog[0];
   const history = historyQuery.data?.activations || [];
 
+  const inputClass =
+    'w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-blue-600 focus:outline-none';
+
   return (
     <>
       <PageHeading
         title="Ativação de Aplicativos"
-        subtitle="Solicite ativações usando o saldo da sua Carteira José."
+        subtitle="Solicite ativações usando o saldo da sua Carteira Sérgio."
       />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="panel space-y-4" style={{ padding: '20px' }}>
           <div className="flex items-center gap-2 font-semibold">
-            <Zap size={18} className="text-emerald-500" />
+            <Zap size={18} className="text-blue-600" />
             <span>Nova Ativação</span>
           </div>
 
@@ -121,8 +128,8 @@ export function JoseActivations() {
                 }}
                 className={`p-3 rounded-lg border text-left transition ${
                   selectedApp?.id === app.id
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-border hover:border-emerald-500/40'
+                    ? 'border-blue-600 bg-blue-50 text-blue-900'
+                    : 'border-slate-200 bg-white hover:border-blue-300'
                 }`}
               >
                 <div className="font-medium text-sm">{app.name}</div>
@@ -144,52 +151,58 @@ export function JoseActivations() {
             >
               {selectedApp.fields.includes('email') && (
                 <div>
-                  <label className="block text-xs mb-1 text-muted-foreground">E-mail da conta Clouddy</label>
+                  <label className="block text-xs mb-1 text-slate-600 font-medium">
+                    E-mail da conta Clouddy
+                  </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="cliente@email.com"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+                    className={inputClass}
                   />
                 </div>
               )}
 
               {selectedApp.fields.includes('mac') && (
                 <div>
-                  <label className="block text-xs mb-1 text-muted-foreground">MAC Address</label>
+                  <label className="block text-xs mb-1 text-slate-600 font-medium">
+                    MAC Address
+                  </label>
                   <input
                     type="text"
                     required
                     value={mac}
                     onChange={(e) => setMac(e.target.value)}
                     placeholder="aa:bb:cc:dd:ee:ff"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+                    className={inputClass}
                   />
                 </div>
               )}
 
               {selectedApp.fields.includes('device_key') && (
                 <div>
-                  <label className="block text-xs mb-1 text-muted-foreground">Device Key</label>
+                  <label className="block text-xs mb-1 text-slate-600 font-medium">
+                    Device Key
+                  </label>
                   <input
                     type="text"
                     required
                     value={deviceKey}
                     onChange={(e) => setDeviceKey(e.target.value)}
                     placeholder="123456"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+                    className={inputClass}
                   />
                 </div>
               )}
 
               {feedback && (
                 <div
-                  className={`text-xs p-2.5 rounded-lg ${
+                  className={`text-xs p-2.5 rounded-lg font-medium ${
                     feedback.type === 'ok'
-                      ? 'bg-emerald-500/10 text-emerald-500'
-                      : 'bg-red-500/10 text-red-500'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}
                 >
                   {feedback.text}
@@ -199,7 +212,7 @@ export function JoseActivations() {
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm disabled:opacity-50"
+                className="brand-button w-full py-2.5 rounded-lg font-semibold text-sm disabled:opacity-50"
               >
                 {createMutation.isPending
                   ? 'Enviando pedido...'
@@ -218,21 +231,27 @@ export function JoseActivations() {
               {history.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-lg border border-border flex items-center justify-between gap-2"
+                  className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2"
                 >
                   <div className="text-xs space-y-0.5">
-                    <div className="font-semibold text-sm">
+                    <div className="font-semibold text-sm text-slate-900">
                       #{item.id} · {item.app_name}
                     </div>
-                    <div className="text-muted-foreground">
+                    <div className="text-slate-500">
                       {item.account_email || item.mac_address}
                       {item.device_key ? ` · Key: ${item.device_key}` : ''}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium">
-                    {item.status === 'CONCLUIDO' && <CheckCircle2 size={14} className="text-emerald-500" />}
-                    {item.status === 'PENDENTE' && <Clock size={14} className="text-amber-500" />}
-                    {item.status === 'RECUSADO' && <XCircle size={14} className="text-red-500" />}
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                    {item.status === 'CONCLUIDO' && (
+                      <CheckCircle2 size={14} className="text-emerald-600" />
+                    )}
+                    {item.status === 'PENDENTE' && (
+                      <Clock size={14} className="text-blue-600" />
+                    )}
+                    {item.status === 'RECUSADO' && (
+                      <XCircle size={14} className="text-rose-600" />
+                    )}
                     {item.status}
                   </span>
                 </div>
