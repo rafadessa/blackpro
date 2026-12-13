@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type DrePeriod = 'today' | 'yesterday' | '7d' | '30d' | 'all';
 type ExpenseCategory = 'ads' | 'infra' | 'other';
@@ -17,6 +18,7 @@ interface DreSale {
   created_at: string;
   client_name?: string | null;
   natv_username?: string | null;
+  sigma_username?: string | null;
 }
 
 interface DreExpense {
@@ -140,7 +142,7 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  // Configuração de custo unitário do crédito NATV
+  // Configuração de custo unitário do crédito Sigma
   const [creditCostInput, setCreditCostInput] = useState('');
   const [savingCreditCost, setSavingCreditCost] = useState(false);
 
@@ -152,7 +154,7 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
   const [savingExpense, setSavingExpense] = useState(false);
   const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);
 
-  // Detalhamento expansível do custo do José
+  // Detalhamento expansível do custo do Sérgio
   const [showJoseDetail, setShowJoseDetail] = useState(false);
 
   const loadDre = useCallback(async () => {
@@ -294,15 +296,20 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
   const wallet = data?.wallet;
   const isProfitPositive = (dre?.net_profit ?? 0) >= 0;
 
+  const inputClass =
+    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600';
+  const compactInputClass =
+    'rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-600';
+
   return (
-    <div className="space-y-4 text-zinc-100">
-      {/* Cabeçalho + Carteira José + Filtros de Período */}
-      <section className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-4">
+    <div className="space-y-4 text-slate-900 mt-4">
+      {/* Cabeçalho + Carteira Sérgio + Filtros de Período */}
+      <section className="panel p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-white">DRE da Revenda</h2>
-            <p className="text-xs text-zinc-400">
-              Vendas Pix, créditos, anúncios e custo do José + infra
+            <h2 className="text-base font-bold text-slate-900">DRE da Revenda</h2>
+            <p className="text-xs text-muted-foreground">
+              Vendas Pix, créditos, anúncios e custo do Sérgio + infra
             </p>
           </div>
 
@@ -310,14 +317,13 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
             <button
               type="button"
               onClick={onRechargeClick}
-              className="rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:opacity-95 active:scale-95 transition"
+              className="brand-button rounded-xl px-3.5 py-2 text-xs font-bold transition"
             >
               Recarregar Carteira
             </button>
           )}
         </div>
 
-        {/* Filtros de período + data específica */}
         <div className="flex flex-wrap items-center gap-2">
           {PERIOD_OPTIONS.map((opt) => {
             const active = !customDate && period === opt.key;
@@ -331,8 +337,8 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition border ${
                   active
-                    ? 'border-amber-400 bg-amber-400 text-black'
-                    : 'border-white/10 bg-[#0b0f14] text-zinc-300 hover:border-white/25'
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {opt.label}
@@ -346,13 +352,13 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
               value={customDate}
               onChange={(e) => setCustomDate(e.target.value)}
               aria-label="Filtrar por dia específico"
-              className="rounded-lg border border-white/10 bg-[#0b0f14] px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-amber-400"
+              className={compactInputClass}
             />
             {customDate && (
               <button
                 type="button"
                 onClick={() => setCustomDate('')}
-                className="rounded-lg border border-white/10 px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
+                className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-600 hover:text-slate-900"
               >
                 Limpar
               </button>
@@ -360,24 +366,23 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
           </div>
         </div>
 
-        {/* Cards rápidos da Carteira José (já colocado vs já gasto) */}
         {wallet && (
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-3">
-              <div className="text-[11px] text-zinc-400">Saldo Carteira</div>
-              <div className="mt-1 text-sm font-bold text-amber-400">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="text-[11px] text-slate-500">Saldo Carteira</div>
+              <div className="mt-1 text-sm font-bold text-blue-700">
                 {wallet.is_vip ? 'VIP Ilimitado' : formatBRL(wallet.balance)}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-3">
-              <div className="text-[11px] text-zinc-400">Já colocado (geral)</div>
-              <div className="mt-1 text-sm font-bold text-emerald-400">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="text-[11px] text-slate-500">Já colocado (geral)</div>
+              <div className="mt-1 text-sm font-bold text-emerald-600">
                 {formatBRL(wallet.total_recharged_all_time)}
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-3">
-              <div className="text-[11px] text-zinc-400">Gasto José (geral)</div>
-              <div className="mt-1 text-sm font-bold text-rose-400">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="text-[11px] text-slate-500">Gasto Sérgio (geral)</div>
+              <div className="mt-1 text-sm font-bold text-rose-600">
                 {formatSignedBRL(wallet.total_spent_all_time, true)}
               </div>
             </div>
@@ -386,23 +391,23 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
       </section>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
           {feedback}
         </div>
       )}
 
       {/* Demonstrativo DRE + ROAS */}
-      <section className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <section className="panel p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
-            <h3 className="text-sm font-bold text-white">Demonstrativo de Resultado</h3>
+            <h3 className="text-sm font-bold text-slate-900">Demonstrativo de Resultado</h3>
             {data?.range && (
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-slate-500">
                 {data.range.start} até {data.range.end}
               </span>
             )}
@@ -410,10 +415,10 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
 
           {dre && (
             <div className="text-right">
-              <span className="inline-block rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-xs font-bold text-amber-400">
+              <span className="inline-block rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
                 {dre.roas_label}
               </span>
-              <div className="mt-0.5 text-[11px] text-zinc-400">
+              <div className="mt-0.5 text-[11px] text-slate-500">
                 Margem: {dre.profit_margin_pct.toFixed(1)}%
               </div>
             </div>
@@ -421,39 +426,39 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
         </div>
 
         {loading && !dre ? (
-          <p className="py-6 text-center text-xs text-zinc-400">Calculando DRE...</p>
+          <p className="py-6 text-center text-xs text-slate-500">Calculando DRE...</p>
         ) : dre ? (
-          <div className="divide-y divide-white/5 text-sm">
+          <div className="divide-y divide-slate-100 text-sm">
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-zinc-300">
-                Vendas brutas <span className="text-xs text-zinc-500">({dre.sales_count})</span>
+              <span className="text-slate-700">
+                Vendas brutas <span className="text-xs text-slate-400">({dre.sales_count})</span>
               </span>
-              <span className="font-semibold text-white">{formatBRL(dre.gross_sales)}</span>
+              <span className="font-semibold text-slate-900">{formatBRL(dre.gross_sales)}</span>
             </div>
 
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-zinc-400">Descontos</span>
-              <span className="text-zinc-400">{formatBRL(dre.discounts)}</span>
+              <span className="text-slate-500">Descontos</span>
+              <span className="text-slate-500">{formatBRL(dre.discounts)}</span>
             </div>
 
             <div className="flex items-center justify-between py-2.5">
-              <span className="font-medium text-zinc-200">Receita líquida</span>
-              <span className="font-semibold text-white">{formatBRL(dre.net_revenue)}</span>
+              <span className="font-medium text-slate-800">Receita líquida</span>
+              <span className="font-semibold text-slate-900">{formatBRL(dre.net_revenue)}</span>
             </div>
 
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-zinc-400">
+              <span className="text-slate-600">
                 Custo de créditos{' '}
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs text-slate-400">
                   ({dre.credits_used} × {formatBRL(dre.credit_unit_cost)})
                 </span>
               </span>
-              <span className="text-zinc-300">{formatSignedBRL(dre.credits_cost, true)}</span>
+              <span className="text-slate-700">{formatSignedBRL(dre.credits_cost, true)}</span>
             </div>
 
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-zinc-400">Gasto com anúncios</span>
-              <span className="text-zinc-300">{formatSignedBRL(dre.ad_spend, true)}</span>
+              <span className="text-slate-600">Gasto com anúncios</span>
+              <span className="text-slate-700">{formatSignedBRL(dre.ad_spend, true)}</span>
             </div>
 
             <div className="py-2.5">
@@ -461,18 +466,18 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
                 <button
                   type="button"
                   onClick={() => setShowJoseDetail((v) => !v)}
-                  className="text-left text-zinc-400 hover:text-zinc-200 transition"
+                  className="text-left text-slate-600 hover:text-slate-900 transition"
                 >
-                  Custo José + infra{' '}
-                  <span className="text-[11px] text-amber-400">
+                  Custo Sérgio + infra{' '}
+                  <span className="text-[11px] font-semibold text-blue-600">
                     {showJoseDetail ? '(ocultar)' : '(detalhes)'}
                   </span>
                 </button>
-                <span className="text-zinc-300">{formatSignedBRL(dre.jose_infra_cost, true)}</span>
+                <span className="text-slate-700">{formatSignedBRL(dre.jose_infra_cost, true)}</span>
               </div>
 
               {showJoseDetail && (
-                <div className="mt-2 rounded-xl bg-[#0b0f14] p-2.5 space-y-1 text-xs text-zinc-400">
+                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1 text-xs text-slate-600">
                   <div className="flex justify-between">
                     <span>Respostas IA ({dre.jose_breakdown.replies_count})</span>
                     <span>{formatSignedBRL(dre.jose_breakdown.replies, true)}</span>
@@ -497,16 +502,16 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
 
             {dre.other_expenses > 0 && (
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-zinc-400">Outras despesas</span>
-                <span className="text-zinc-300">{formatSignedBRL(dre.other_expenses, true)}</span>
+                <span className="text-slate-600">Outras despesas</span>
+                <span className="text-slate-700">{formatSignedBRL(dre.other_expenses, true)}</span>
               </div>
             )}
 
             <div className="flex items-center justify-between pt-3">
-              <span className="font-bold text-white">Lucro líquido</span>
+              <span className="font-bold text-slate-900">Lucro líquido</span>
               <span
                 className={`text-base font-extrabold ${
-                  isProfitPositive ? 'text-emerald-400' : 'text-rose-400'
+                  isProfitPositive ? 'text-emerald-600' : 'text-rose-600'
                 }`}
               >
                 {formatSignedBRL(dre.net_profit)}
@@ -520,11 +525,11 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
       <div className="grid gap-4 md:grid-cols-2">
         <form
           onSubmit={handleSaveCreditCost}
-          className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-3"
+          className="panel p-4 space-y-3"
         >
           <div>
-            <h3 className="text-sm font-bold text-white">Custo do Crédito NATV</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-sm font-bold text-slate-900">Custo do Crédito Sigma</h3>
+            <p className="text-xs text-slate-500">
               Valor pago por crédito (multiplicado por meses × telas).
             </p>
           </div>
@@ -536,12 +541,12 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
               placeholder="Ex: 8,00"
               value={creditCostInput}
               onChange={(e) => setCreditCostInput(e.target.value)}
-              className="flex-1 rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
+              className={`flex-1 ${inputClass}`}
             />
             <button
               type="submit"
               disabled={savingCreditCost}
-              className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-50"
+              className="brand-button rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50"
             >
               {savingCreditCost ? 'Salvando...' : 'Salvar'}
             </button>
@@ -550,11 +555,11 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
 
         <form
           onSubmit={handleAddExpense}
-          className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-3"
+          className="panel p-4 space-y-3"
         >
           <div>
-            <h3 className="text-sm font-bold text-white">Lançar Gasto (Anúncios / Infra)</h3>
-            <p className="text-xs text-zinc-400">
+            <h3 className="text-sm font-bold text-slate-900">Lançar Gasto (Anúncios / Infra)</h3>
+            <p className="text-xs text-slate-500">
               Usado para calcular o lucro líquido e o ROAS do período.
             </p>
           </div>
@@ -563,7 +568,7 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
             <select
               value={expCategory}
               onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-              className="rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              className={compactInputClass}
             >
               <option value="ads">Anúncios / Meta Ads</option>
               <option value="infra">Infra extra</option>
@@ -574,7 +579,7 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
               type="date"
               value={expDate}
               onChange={(e) => setExpDate(e.target.value)}
-              className="rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              className={compactInputClass}
             />
           </div>
 
@@ -585,21 +590,21 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
               placeholder="Valor (ex: 50,00)"
               value={expAmount}
               onChange={(e) => setExpAmount(e.target.value)}
-              className="rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              className={compactInputClass}
             />
             <input
               type="text"
               placeholder="Descrição (opcional)"
               value={expDescription}
               onChange={(e) => setExpDescription(e.target.value)}
-              className="col-span-2 rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              className={`col-span-2 ${compactInputClass}`}
             />
           </div>
 
           <button
             type="submit"
             disabled={savingExpense}
-            className="w-full rounded-xl bg-emerald-500 py-2 text-xs font-bold text-black hover:bg-emerald-400 disabled:opacity-50"
+            className="w-full rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             {savingExpense ? 'Lançando...' : '+ Lançar gasto'}
           </button>
@@ -608,30 +613,30 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
 
       {/* Lista de Gastos Lançados no Período */}
       {data && data.expenses.length > 0 && (
-        <section className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-2">
-          <h3 className="text-sm font-bold text-white">Gastos lançados no período</h3>
-          <div className="divide-y divide-white/5">
+        <section className="panel p-4 space-y-2">
+          <h3 className="text-sm font-bold text-slate-900">Gastos lançados no período</h3>
+          <div className="divide-y divide-slate-100">
             {data.expenses.map((exp) => (
               <div
                 key={exp.id}
                 className="flex items-center justify-between gap-2 py-2.5 text-xs"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-zinc-200">{exp.description}</div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="truncate font-medium text-slate-800">{exp.description}</div>
+                  <div className="text-[11px] text-slate-500">
                     {EXPENSE_CATEGORY_LABEL[exp.category] || exp.category} ·{' '}
                     {formatShortDate(exp.expense_date)}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-semibold text-rose-400">
+                  <span className="font-semibold text-rose-600">
                     {formatSignedBRL(exp.amount, true)}
                   </span>
                   <button
                     type="button"
                     disabled={deletingExpenseId === exp.id}
                     onClick={() => handleDeleteExpense(exp.id)}
-                    className="rounded-lg border border-white/10 px-2 py-1 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300"
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-600 hover:border-rose-300 hover:text-rose-600"
                   >
                     {deletingExpenseId === exp.id ? '...' : 'Excluir'}
                   </button>
@@ -643,38 +648,38 @@ export function ResellerDrePanel({ onRechargeClick }: ResellerDrePanelProps) {
       )}
 
       {/* Tabela de Vendas: PLANO | TIPO | VALOR */}
-      <section className="rounded-2xl border border-white/10 bg-[#131a22] p-4 space-y-2">
+      <section className="panel p-4 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">Vendas do período</h3>
-          <span className="text-xs text-zinc-400">{data?.sales.length || 0} registro(s)</span>
+          <h3 className="text-sm font-bold text-slate-900">Vendas do período</h3>
+          <span className="text-xs text-slate-500">{data?.sales.length || 0} registro(s)</span>
         </div>
 
-        <div className="grid grid-cols-12 gap-2 border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="grid grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <span className="col-span-6">PLANO</span>
           <span className="col-span-3">TIPO</span>
           <span className="col-span-3 text-right">VALOR</span>
         </div>
 
         {!data?.sales.length ? (
-          <p className="py-5 text-center text-xs text-zinc-500">
+          <p className="py-5 text-center text-xs text-slate-500">
             Nenhuma venda registrada neste período.
           </p>
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-slate-100">
             {data.sales.map((sale) => (
               <div
                 key={sale.payment_id}
                 className="grid grid-cols-12 items-center gap-2 py-2.5 text-xs"
               >
                 <div className="col-span-6 min-w-0">
-                  <div className="truncate font-medium text-zinc-100">{sale.plan_label}</div>
-                  <div className="truncate text-[11px] text-zinc-500">
-                    {sale.client_name || sale.natv_username || 'Cliente'} ·{' '}
+                  <div className="truncate font-medium text-slate-900">{sale.plan_label}</div>
+                  <div className="truncate text-[11px] text-slate-500">
+                    {sale.client_name || sale.sigma_username || sale.natv_username || 'Cliente'} ·{' '}
                     {formatShortDate(sale.created_at)}
                   </div>
                 </div>
-                <span className="col-span-3 text-zinc-400">{sale.type}</span>
-                <span className="col-span-3 text-right font-semibold text-emerald-400">
+                <span className="col-span-3 text-slate-600">{sale.type}</span>
+                <span className="col-span-3 text-right font-semibold text-emerald-600">
                   {formatBRL(sale.amount)}
                 </span>
               </div>
