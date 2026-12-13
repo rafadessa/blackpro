@@ -9,6 +9,7 @@ import {
   Tv,
   Globe,
   Loader2,
+  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { JoseShell } from '@/components/jose-shell';
@@ -25,6 +26,13 @@ interface AppItem {
 }
 
 type AppsConfig = Record<DeviceKey, AppItem[]>;
+
+interface PanelAppsPreset {
+  id: string;
+  label: string;
+  description: string;
+  apps: AppsConfig;
+}
 
 const API_URL = (
   import.meta.env.VITE_API_URL ||
@@ -53,6 +61,140 @@ const EMPTY_CONFIG: AppsConfig = {
   android: [],
 };
 
+// Presets de aplicativos por painel Sigma (fácil de expandir para novos painéis)
+const PANEL_APP_PRESETS: PanelAppsPreset[] = [
+  {
+    id: 'sigma_default',
+    label: 'Painel Sigma Padrão',
+    description: 'Apps padrão (Zuxo Player, Watch Hub, HD Player, Clouddy).',
+    apps: {
+      samsung: [
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions: 'Baixe na loja da TV Samsung e informe o código/usuário gerado.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions: 'Baixe o Watch Hub na loja da TV e use o código do provedor.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions: 'Crie uma conta no Clouddy e envie o e-mail para ativação.',
+        },
+      ],
+      lg: [
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions: 'Baixe na LG Content Store e informe os dados de acesso.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions: 'Baixe o Watch Hub na LG Content Store e informe o código do provedor.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions: 'Crie uma conta no Clouddy e envie o e-mail para ativação.',
+        },
+      ],
+      roku: [
+        {
+          name: 'IBO PRO PLAYER',
+          logo: '',
+          instructions: 'Baixe na loja Roku e envie foto do MAC e Device Key.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions: 'Baixe na loja Roku, crie a conta e envie o e-mail.',
+        },
+      ],
+      android: [
+        {
+          name: 'HD PLAYER',
+          logo: '',
+          instructions: 'Baixe na Play Store ou Downloader e entre com usuário, senha e host.',
+        },
+        {
+          name: 'ZUXO PLAYER',
+          logo: '',
+          instructions: 'Baixe na Play Store e entre com os dados gerados.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'life_sigma',
+    label: 'Life Sigma (life.sigma.vin)',
+    description: 'Preset otimizado para revendedores do painel life.sigma.vin.',
+    apps: {
+      samsung: [
+        {
+          name: 'IBO PRO PLAYER',
+          logo: '',
+          instructions: 'Baixe o IBO Pro na loja Samsung e envie o MAC e a Key.',
+        },
+        {
+          name: 'SMARTONE IPTV',
+          logo: '',
+          instructions: 'Baixe o SmartOne na loja Samsung e envie o MAC da TV.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions: 'Baixe o Clouddy, crie sua conta e informe o e-mail.',
+        },
+      ],
+      lg: [
+        {
+          name: 'IBO PRO PLAYER',
+          logo: '',
+          instructions: 'Baixe o IBO Pro na LG Content Store e envie o MAC e a Key.',
+        },
+        {
+          name: 'SMARTONE IPTV',
+          logo: '',
+          instructions: 'Baixe o SmartOne na loja LG e envie o MAC da TV.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions: 'Baixe o Clouddy, crie sua conta e informe o e-mail.',
+        },
+      ],
+      roku: [
+        {
+          name: 'IBO PRO PLAYER',
+          logo: '',
+          instructions: 'Baixe o IBO Pro na loja Roku e envie o MAC e a Key.',
+        },
+        {
+          name: 'META PLAYER',
+          logo: '',
+          instructions: 'Baixe o Meta Player na loja Roku e envie o código da tela.',
+        },
+      ],
+      android: [
+        {
+          name: 'XCIPTV PLAYER',
+          logo: '',
+          instructions: 'Baixe o XCIPTV na Play Store e informe DNS, usuário e senha.',
+        },
+        {
+          name: 'IPTV SMARTERS PRO',
+          logo: '',
+          instructions: 'Baixe o Smarters Pro e entre usando Login com API Xtream.',
+        },
+      ],
+    },
+  },
+];
+
 export const Route = createFileRoute('/_authenticated/apps')({
   head: () =>
     joseHead(
@@ -65,6 +207,7 @@ export const Route = createFileRoute('/_authenticated/apps')({
 function Apps() {
   const [config, setConfig] = useState<AppsConfig>(EMPTY_CONFIG);
   const [activeDevice, setActiveDevice] = useState<DeviceKey>('samsung');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('sigma_default');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -133,6 +276,20 @@ function Apps() {
       mounted = false;
     };
   }, []);
+
+  function applyPanelPreset() {
+    const preset = PANEL_APP_PRESETS.find((p) => p.id === selectedPresetId);
+    if (!preset) return;
+    setConfig({
+      samsung: [...preset.apps.samsung],
+      lg: [...preset.apps.lg],
+      roku: [...preset.apps.roku],
+      android: [...preset.apps.android],
+    });
+    toast.info(
+      `Preset "${preset.label}" carregado! Revise se quiser e clique em Salvar para aplicar no Sérgio.`
+    );
+  }
 
   function moveApp(index: number, direction: -1 | 1) {
     const list = [...config[activeDevice]];
@@ -229,6 +386,7 @@ function Apps() {
   }
 
   const currentList = config[activeDevice] || [];
+  const selectedPreset = PANEL_APP_PRESETS.find((p) => p.id === selectedPresetId);
   const fieldClass =
     'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none';
 
@@ -238,6 +396,40 @@ function Apps() {
         title="Apps e ordem de indicação."
         subtitle="Escolha quais aplicativos o Sérgio indica primeiro em cada TV."
       />
+
+      {/* Addon: Preset rápido por Painel Sigma */}
+      <div className="panel p-4 mb-6 space-y-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-blue-600" />
+          <strong className="text-sm text-slate-900">
+            Preset de aplicativos por Painel Sigma
+          </strong>
+        </div>
+        <p className="text-xs text-slate-500">
+          Trocou de painel Sigma? Selecione o servidor abaixo para carregar a lista de
+          aplicativos recomendada para todas as TVs de uma vez.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Selecionar preset de painel Sigma"
+            value={selectedPresetId}
+            onChange={(e) => setSelectedPresetId(e.target.value)}
+            className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+          >
+            {PANEL_APP_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+          <Button type="button" variant="outline" onClick={applyPanelPreset}>
+            Aplicar preset
+          </Button>
+        </div>
+        {selectedPreset && (
+          <p className="text-xs text-blue-700">{selectedPreset.description}</p>
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
         {DEVICES.map((device) => (
@@ -263,3 +455,182 @@ function Apps() {
           <div className="panel p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <strong>
+                Ordem de indicação ·{' '}
+                {DEVICES.find((d) => d.key === activeDevice)?.label}
+              </strong>
+              <Button
+                className="brand-button"
+                onClick={saveConfig}
+                disabled={saving}
+              >
+                <Save className="w-4 h-4 mr-1" />
+                {saving ? 'Salvando...' : 'Salvar alterações'}
+              </Button>
+            </div>
+
+            {currentList.length === 0 ? (
+              <p className="text-sm text-slate-500 py-4 text-center">
+                Nenhum aplicativo configurado para este dispositivo. Adicione um abaixo
+                ou aplique um preset acima.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {currentList.map((app, index) => (
+                  <div
+                    key={`${app.name}-${index}`}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                        {index + 1}
+                      </span>
+                      {app.logo && (
+                        <img
+                          src={app.logo}
+                          alt={app.name}
+                          className="h-9 w-9 rounded object-cover border border-slate-200 bg-white"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-slate-900 truncate">
+                          {app.name}
+                        </div>
+                        {app.instructions && (
+                          <div className="text-xs text-slate-500 line-clamp-2">
+                            {app.instructions}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        disabled={index === 0}
+                        onClick={() => moveApp(index, -1)}
+                        title="Subir"
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        disabled={index === currentList.length - 1}
+                        onClick={() => moveApp(index, 1)}
+                        title="Descer"
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        onClick={() => removeApp(index)}
+                        className="text-rose-600 hover:text-rose-700"
+                        title="Remover"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Adicionar novo app */}
+          <div className="panel p-4 space-y-3">
+            <strong className="text-sm text-slate-900">
+              Adicionar aplicativo em{' '}
+              {DEVICES.find((d) => d.key === activeDevice)?.label}
+            </strong>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                placeholder="Nome do app (ex: IBO PRO PLAYER)"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                className={fieldClass}
+              />
+              <input
+                type="url"
+                placeholder="URL da logo (opcional)"
+                value={newLogo}
+                onChange={(e) => setNewLogo(e.target.value)}
+                className={fieldClass}
+              />
+            </div>
+            <textarea
+              rows={2}
+              placeholder="Instruções que o Sérgio deve passar ao cliente (ex: baixar na loja e enviar MAC + Key)"
+              value={newInstructions}
+              onChange={(e) => setNewInstructions(e.target.value)}
+              className={fieldClass}
+            />
+            <Button type="button" variant="outline" onClick={addApp}>
+              <Plus className="w-4 h-4 mr-1" />
+              Adicionar à lista
+            </Button>
+          </div>
+
+          {/* Domínio / Host do HD Player */}
+          <div className="panel p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-blue-600" />
+              <strong className="text-sm text-slate-900">
+                Domínio / Host do HD Player
+              </strong>
+            </div>
+            <p className="text-xs text-slate-500">
+              Host enviado pelo Sérgio quando o cliente instala o HD Player.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <select
+                value={isCustomHdHost ? '__custom__' : hdHost}
+                onChange={(e) => {
+                  if (e.target.value === '__custom__') {
+                    setIsCustomHdHost(true);
+                    setHdHost('');
+                  } else {
+                    setIsCustomHdHost(false);
+                    setHdHost(e.target.value);
+                  }
+                }}
+                className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              >
+                {availableHdHosts.map((h) => (
+                  <option key={h} value={h}>
+                    {h}
+                  </option>
+                ))}
+                <option value="__custom__">Outro domínio personalizado...</option>
+              </select>
+
+              {isCustomHdHost && (
+                <input
+                  type="url"
+                  placeholder="http://seu-dominio.org"
+                  value={hdHost}
+                  onChange={(e) => setHdHost(e.target.value)}
+                  className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                />
+              )}
+
+              <Button
+                className="brand-button"
+                onClick={saveHdHost}
+                disabled={savingHdHost}
+              >
+                <Save className="w-4 h-4 mr-1" />
+                {savingHdHost ? 'Salvando...' : 'Salvar host'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </JoseShell>
+  );
+}
