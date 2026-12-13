@@ -4,7 +4,9 @@ import { type Client, type Conversation } from '@/lib/jose-data';
 import type { JoseAccount, NatvLoginResult } from '@/lib/natv-auth';
 import { readJoseSession, saveJoseSession, clearJoseSession, JOSE_AUTH_EVENT } from '@/lib/jose-session';
 
-const API_BASE = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  import.meta.env.VITE_API_URL || 'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type JoseContext = {
   user: NatvLoginResult['user'] | null;
@@ -26,9 +28,12 @@ type JoseContext = {
 const Context = createContext<JoseContext | null>(null);
 
 function formatExpDate(exp: unknown): string {
-  if (!exp) return 'Ativo na NATV';
-  const ms = typeof exp === 'number' ? (exp < 1e12 ? exp * 1000 : exp) : Date.parse(String(exp));
-  if (Number.isNaN(ms)) return String(exp);
+  if (!exp) return 'Ativo no painel';
+  const raw = String(exp).trim();
+  const brMatch = raw.match(/^(\d{2}\/\d{2}\/\d{4})/);
+  if (brMatch) return `Vence em ${brMatch[1]}`;
+  const ms = typeof exp === 'number' ? (exp < 1e12 ? exp * 1000 : exp) : Date.parse(raw);
+  if (Number.isNaN(ms)) return raw;
   return `Vence em ${new Date(ms).toLocaleDateString('pt-BR')}`;
 }
 
@@ -66,7 +71,7 @@ export function JoseProvider({ children }: { children: ReactNode }) {
       if (!res.ok) return;
       const data = await res.json();
 
-      const rawCredits = data.natv_credits ?? data.credits;
+      const rawCredits = data.sigma_credits ?? data.natv_credits ?? data.credits;
       const nextCredits = rawCredits !== undefined && rawCredits !== null ? Number(rawCredits) : undefined;
       const nextWallet =
         data.wallet_balance !== undefined && data.wallet_balance !== null
@@ -97,26 +102,27 @@ export function JoseProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const loadNatvClients = useCallback(async (token: string | null) => {
+  const loadSigmaClients = useCallback(async (token: string | null) => {
     if (!token) {
       setClients([]);
       return;
     }
     try {
-      const res = await fetch(`${API_BASE}/api/natv/clients`, {
+      const res = await fetch(`${API_BASE}/api/sigma/clients`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return;
       const data = await res.json();
 
       const rawList = Array.isArray(data.clients) ? data.clients : [];
+      const defaultApp = data.source === 'notifique' ? 'Notifique' : 'Sigma';
       const mapped: Client[] = rawList.map((c: Record<string, unknown>, idx: number) => ({
         id: String(c.id ?? c.username ?? idx),
-        name: String(c.username ?? c.name ?? c.login ?? 'Cliente NATV'),
+        name: String(c.username ?? c.name ?? c.login ?? 'Cliente Sigma'),
         phone: String(
           c.phone ?? c.whatsapp ?? formatExpDate(c.exp_date ?? c.expires_at ?? c.expiration ?? c.vencimento)
         ),
-        app: String(c.package_name ?? c.plan ?? 'NATV'),
+        app: String(c.package ?? c.package_name ?? c.plan ?? defaultApp),
         status: 'Ativo',
       }));
       setClients(mapped);
@@ -129,7 +135,7 @@ export function JoseProvider({ children }: { children: ReactNode }) {
     const activeToken = session?.token ?? null;
     if (!activeToken) return;
 
-    void loadNatvClients(activeToken);
+    void loadSigmaClients(activeToken);
     void syncCredits(activeToken, true);
 
     const interval = window.setInterval(() => {
@@ -145,7 +151,7 @@ export function JoseProvider({ children }: { children: ReactNode }) {
       window.clearInterval(interval);
       window.removeEventListener('focus', onFocus);
     };
-  }, [session?.token, loadNatvClients, syncCredits]);
+  }, [session?.token, loadSigmaClients, syncCredits]);
 
   function login(result: NatvLoginResult) {
     saveJoseSession(result);
@@ -187,7 +193,7 @@ export function JoseProvider({ children }: { children: ReactNode }) {
         logout,
         refresh: () => {
           void queryClient.invalidateQueries();
-          void loadNatvClients(session?.token ?? null);
+          void loadSigmaClients(session?.token ?? null);
           void syncCredits(session?.token ?? null, true);
         },
         addDemoClient: () => {},
@@ -201,6 +207,6 @@ export function JoseProvider({ children }: { children: ReactNode }) {
 
 export function useJose() {
   const context = useContext(Context);
-  if (!context) throw new Error('José context missing');
+  if (!context) throw new Error('Sérgio context missing');
   return context;
 }
