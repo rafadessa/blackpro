@@ -7,9 +7,10 @@ import { useJose } from '@/components/jose-provider';
 import { type Period, initials, money } from '@/lib/jose-data';
 import { joseHead } from '@/lib/jose-head';
 
-const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 interface RankingEntry {
   position: number;
@@ -31,7 +32,10 @@ function mapPeriodToApi(period: Period): string {
 
 export const Route = createFileRoute('/_authenticated/ranking')({
   head: () =>
-    joseHead('Ranking', 'Veja os destaques de vendas e atendimento na comunidade José.'),
+    joseHead(
+      'Ranking',
+      'Veja os destaques de vendas e atendimento na comunidade Sérgio.'
+    ),
   component: Ranking,
 });
 
