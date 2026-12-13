@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { useJose } from './jose-provider';
 import { whatsappQrSource } from '@/lib/jose-integrations';
 
-const API_BASE = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type BotChannel = 'sales' | 'support';
 
@@ -119,7 +122,7 @@ export function JoseWhatsApp() {
         <p className="form-note mb-5">
           Entre na sua conta para conectar os números de WhatsApp da sua revenda.
         </p>
-        <Button asChild>
+        <Button className="brand-button" asChild>
           <Link to="/auth">
             Entrar e conectar
             <ArrowUpRight />
@@ -139,7 +142,7 @@ export function JoseWhatsApp() {
           </div>
           <div>
             <h2>WhatsApp Vendas</h2>
-            <p>José Vendas · testes, planos e follow-up</p>
+            <p>Sérgio Vendas · testes, planos e follow-up</p>
           </div>
           <span className={sales.connected ? 'success-text text-xs' : 'text-muted-foreground text-xs'}>
             {sales.connected ? 'Conectado' : sales.waiting ? 'Aguardando leitura' : 'Desconectado'}
@@ -153,7 +156,7 @@ export function JoseWhatsApp() {
           </p>
         ) : (
           <>
-            <Button disabled={sales.pending} onClick={() => generate('sales')}>
+            <Button className="brand-button" disabled={sales.pending} onClick={() => generate('sales')}>
               {sales.pending ? <RefreshCw className="animate-spin" /> : <QrCode />}
               {sales.pending
                 ? 'Gerando QR Code...'
@@ -192,7 +195,7 @@ export function JoseWhatsApp() {
           </div>
           <div>
             <h2>WhatsApp Suporte</h2>
-            <p>José Suporte · status NATV, travamentos e erros</p>
+            <p>Sérgio Suporte · status Sigma, travamentos e erros</p>
           </div>
           <span className={support.connected ? 'success-text text-xs' : 'text-muted-foreground text-xs'}>
             {support.connected ? 'Conectado' : support.waiting ? 'Aguardando leitura' : 'Desconectado'}
