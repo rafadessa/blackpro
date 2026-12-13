@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useJose } from './jose-provider';
 import { toast } from 'sonner';
 
 const API_URL = (
@@ -138,10 +139,11 @@ function compressImageFile(file: File, maxWidth = 900, quality = 0.78): Promise<
 }
 
 export function JoseGestorClientes() {
+  const jose = useJose() as any;
   const [tab, setTab] = useState<'clientes' | 'mensagens' | 'importar'>('clientes');
   const [clients, setClients] = useState<ClientLink[]>([]);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('em_dia');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('todos');
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
@@ -182,7 +184,10 @@ export function JoseGestorClientes() {
   const [importing, setImporting] = useState(false);
 
   const getToken = () =>
-    localStorage.getItem('jose_token') || localStorage.getItem('token') || '';
+    jose?.token ||
+    localStorage.getItem('jose_token') ||
+    localStorage.getItem('token') ||
+    '';
 
   async function loadGestorClients() {
     setLoading(true);
@@ -583,7 +588,7 @@ export function JoseGestorClientes() {
             </div>
             <Button onClick={runSync} disabled={syncing} className="brand-button gap-2">
               <RefreshCw size={15} className={syncing ? 'animate-spin' : ''} />
-              {syncing ? 'Sincronizando...' : 'Sincronizar Sigma'}
+              {syncing ? 'Sincronizando...' : 'Sincronizar Clientes'}
             </Button>
           </div>
 
@@ -613,7 +618,7 @@ export function JoseGestorClientes() {
             <p className="text-sm text-muted-foreground">Carregando base do gestor...</p>
           ) : filtered.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Nenhum cliente encontrado neste filtro. Clique em "Sincronizar Sigma" ou altere o filtro acima.
+              Nenhum cliente encontrado neste filtro. Clique em "Sincronizar Clientes" ou altere o filtro acima.
             </p>
           ) : (
             <div className="space-y-2">
