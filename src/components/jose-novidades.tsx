@@ -4,7 +4,10 @@ import { Button } from '@/components/ui/button';
 import { useJose } from './jose-provider';
 import { toast } from 'sonner';
 
-const API_URL = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_URL = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type VodItem = {
   id: string;
@@ -133,30 +136,35 @@ export function JoseNovidades() {
         <div className="flex flex-wrap gap-2">
           <Button
             variant={tab === 'jogos' ? 'active' : 'outline'}
+            className={tab === 'jogos' ? 'brand-button' : undefined}
             onClick={() => setTab('jogos')}
           >
             <Trophy size={15} /> Jogos ({jogos.length})
           </Button>
           <Button
             variant={tab === 'top10_filmes' ? 'active' : 'outline'}
+            className={tab === 'top10_filmes' ? 'brand-button' : undefined}
             onClick={() => setTab('top10_filmes')}
           >
             <Flame size={15} /> Top 10 Filmes
           </Button>
           <Button
             variant={tab === 'top10_series' ? 'active' : 'outline'}
+            className={tab === 'top10_series' ? 'brand-button' : undefined}
             onClick={() => setTab('top10_series')}
           >
             <Flame size={15} /> Top 10 Séries
           </Button>
           <Button
             variant={tab === 'filmes' ? 'active' : 'outline'}
+            className={tab === 'filmes' ? 'brand-button' : undefined}
             onClick={() => setTab('filmes')}
           >
             <Film size={15} /> Filmes
           </Button>
           <Button
             variant={tab === 'series' ? 'active' : 'outline'}
+            className={tab === 'series' ? 'brand-button' : undefined}
             onClick={() => setTab('series')}
           >
             <Tv size={15} /> Séries
@@ -168,7 +176,7 @@ export function JoseNovidades() {
             <Copy size={15} /> Copiar
           </Button>
           <Button variant="outline" onClick={loadData} disabled={loading}>
-            <RefreshCw size={15} />
+            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </Button>
         </div>
       </div>
@@ -185,20 +193,22 @@ export function JoseNovidades() {
             {jogos.map((j) => (
               <div
                 key={j.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3"
               >
                 <div className="space-y-0.5">
-                  <p className="text-xs opacity-70">{j.league}</p>
-                  <p className="font-medium">
+                  <p className="text-xs text-slate-500">{j.league}</p>
+                  <p className="font-semibold text-slate-900">
                     {j.home} x {j.away}
                   </p>
                   {j.channels && (
-                    <p className="text-xs text-amber-400">
+                    <p className="text-xs font-medium text-blue-600">
                       📺 {j.channels}
                     </p>
                   )}
                 </div>
-                <span className="font-bold text-sm shrink-0">{j.time}</span>
+                <span className="font-bold text-sm text-blue-700 shrink-0">
+                  {j.time}
+                </span>
               </div>
             ))}
           </div>
@@ -210,10 +220,10 @@ export function JoseNovidades() {
           {currentVodList.map((item, index) => (
             <div
               key={item.id}
-              className="relative overflow-hidden rounded-lg border"
+              className="relative overflow-hidden rounded-lg border border-slate-200 bg-white"
             >
               {isTopTab && (
-                <span className="absolute left-2 top-2 rounded bg-black/80 px-2 py-0.5 text-xs font-bold text-amber-400">
+                <span className="absolute left-2 top-2 rounded bg-blue-600 px-2 py-0.5 text-xs font-bold text-white shadow">
                   {index + 1}º
                 </span>
               )}
@@ -226,9 +236,11 @@ export function JoseNovidades() {
                 />
               )}
               <div className="p-2">
-                <p className="truncate text-sm font-medium">{item.title}</p>
+                <p className="truncate text-sm font-medium text-slate-900">
+                  {item.title}
+                </p>
                 {item.added && (
-                  <p className="text-xs opacity-60">{item.added}</p>
+                  <p className="text-xs text-slate-500">{item.added}</p>
                 )}
               </div>
             </div>
