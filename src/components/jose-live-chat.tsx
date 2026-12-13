@@ -1,14 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Copy, ExternalLink, Info, MessageCircle, Pause, Play, RefreshCw, Search, Send, Trash2, UserPlus, X, Zap } from 'lucide-react';
+import {
+  ArrowLeft,
+  Copy,
+  ExternalLink,
+  Info,
+  MessageCircle,
+  Pause,
+  Play,
+  RefreshCw,
+  Search,
+  Send,
+  Trash2,
+  UserPlus,
+  X,
+  Zap,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useJose } from './jose-provider';
 import { initials } from '@/lib/jose-data';
-import { fetchLeads, fetchMessages, sendMessage, toggleLeadAi, LEADS_POLL_INTERVAL, MESSAGES_POLL_INTERVAL, type ChatMessage, type Lead } from '@/lib/jose-chat';
+import {
+  fetchLeads,
+  fetchMessages,
+  sendMessage,
+  toggleLeadAi,
+  LEADS_POLL_INTERVAL,
+  MESSAGES_POLL_INTERVAL,
+  type ChatMessage,
+  type Lead,
+} from '@/lib/jose-chat';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'https://bot-streaming-jose-api.celuyv.easypanel.host').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type ExtendedLead = Lead & {
   bot_type?: 'sales' | 'support';
@@ -31,14 +58,14 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
   });
 
   const allLeads = (leads.data ?? []) as ExtendedLead[];
-  const salesCount = allLeads.filter(l => l.bot_type !== 'support').length;
-  const supportCount = allLeads.filter(l => l.bot_type === 'support').length;
+  const salesCount = allLeads.filter((l) => l.bot_type !== 'support').length;
+  const supportCount = allLeads.filter((l) => l.bot_type === 'support').length;
 
   const filtered = allLeads
-    .filter(l => (activeTab === 'support' ? l.bot_type === 'support' : l.bot_type !== 'support'))
-    .filter(lead => `${lead.name} ${lead.phone ?? ''}`.toLowerCase().includes(search.toLowerCase()));
+    .filter((l) => (activeTab === 'support' ? l.bot_type === 'support' : l.bot_type !== 'support'))
+    .filter((lead) => `${lead.name} ${lead.phone ?? ''}`.toLowerCase().includes(search.toLowerCase()));
 
-  const selected = allLeads.find(lead => lead.id === leadId);
+  const selected = allLeads.find((lead) => lead.id === leadId);
 
   return (
     <section className={`live-chat ${leadId ? 'has-conversation' : ''}`} aria-label="Conversas ao vivo">
@@ -54,7 +81,7 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
             aria-label="Buscar conversa"
             placeholder="Buscar cliente..."
             value={search}
-            onChange={event => setSearch(event.target.value)}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
 
@@ -67,9 +94,9 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
               borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
-              border: '1px solid #27272a',
-              background: activeTab === 'sales' ? '#eab308' : '#18181b',
-              color: activeTab === 'sales' ? '#000' : '#a1a1aa',
+              border: activeTab === 'sales' ? '1px solid #2563eb' : '1px solid #cbd5e1',
+              background: activeTab === 'sales' ? '#2563eb' : '#ffffff',
+              color: activeTab === 'sales' ? '#ffffff' : '#475569',
               cursor: 'pointer',
             }}
           >
@@ -83,9 +110,9 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
               borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
-              border: '1px solid #27272a',
-              background: activeTab === 'support' ? '#eab308' : '#18181b',
-              color: activeTab === 'support' ? '#000' : '#a1a1aa',
+              border: activeTab === 'support' ? '1px solid #2563eb' : '1px solid #cbd5e1',
+              background: activeTab === 'support' ? '#2563eb' : '#ffffff',
+              color: activeTab === 'support' ? '#ffffff' : '#475569',
               cursor: 'pointer',
             }}
           >
@@ -93,10 +120,14 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
           </button>
         </div>
 
-        {leads.error && <p role="alert" className="live-chat-error">{leads.error.message}</p>}
+        {leads.error && (
+          <p role="alert" className="live-chat-error">
+            {leads.error.message}
+          </p>
+        )}
 
         <nav className="live-leads" aria-label="Clientes em conversa">
-          {filtered.map(lead => (
+          {filtered.map((lead) => (
             <Button
               asChild
               variant="ghost"
@@ -109,7 +140,9 @@ export function JoseLiveChat({ leadId }: { leadId?: string }) {
                   <strong>{lead.name}</strong>
                   <span className="live-lead-preview">{lead.last_message || 'Sem mensagens'}</span>
                   <span className="live-lead-tags">
-                    <span className={`live-stage ${lead.stage === 'ATIVO' ? 'active' : ''}`}>{lead.stage}</span>
+                    <span className={`live-stage ${lead.stage === 'ATIVO' ? 'active' : ''}`}>
+                      {lead.stage}
+                    </span>
                     {lead.needs_human && <span className="human-tag">Humano</span>}
                   </span>
                 </span>
@@ -207,13 +240,13 @@ function Conversation({
 
   const send = useMutation({
     mutationFn: (value: string) => sendMessage(token, leadId, value),
-    onMutate: async value => {
+    onMutate: async (value) => {
       setError('');
       setSending(true);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<ChatMessage[]>(queryKey);
       const optimisticId = `pending-${crypto.randomUUID()}`;
-      queryClient.setQueryData<ChatMessage[]>(queryKey, current => [
+      queryClient.setQueryData<ChatMessage[]>(queryKey, (current) => [
         ...(current ?? []),
         { id: optimisticId, text: value, sender: 'human', pending: true },
       ]);
@@ -226,8 +259,8 @@ function Conversation({
       setError(failure.message);
     },
     onSuccess: (message, _value, context) => {
-      queryClient.setQueryData<ChatMessage[]>(queryKey, current =>
-        (current ?? []).map(item =>
+      queryClient.setQueryData<ChatMessage[]>(queryKey, (current) =>
+        (current ?? []).map((item) =>
           item.id === context?.optimisticId ? message ?? { ...item, pending: false } : item
         )
       );
@@ -240,18 +273,21 @@ function Conversation({
   const toggle = useMutation({
     mutationFn: (paused: boolean) => toggleLeadAi(token, leadId, paused),
     onMutate: () => setError(''),
-    onError: failure => {
+    onError: (failure) => {
       setError(failure.message);
       triggerToast(failure.message || 'Erro ao alterar IA', 'error');
     },
     onSuccess: (_result, paused) => {
-      queryClient.setQueryData<Lead[]>(['live-leads', ownerId], current =>
-        current?.map(item =>
+      queryClient.setQueryData<Lead[]>(['live-leads', ownerId], (current) =>
+        current?.map((item) =>
           item.id === leadId ? { ...item, ai_paused: paused, needs_human: paused } : item
         )
       );
       void queryClient.invalidateQueries({ queryKey: ['live-leads', ownerId] });
-      triggerToast(paused ? 'Conversa assumida! IA pausada.' : 'IA do José reativada!', 'success');
+      triggerToast(
+        paused ? 'Conversa assumida! IA pausada.' : 'IA do Sérgio reativada!',
+        'success'
+      );
     },
   });
 
@@ -319,8 +355,8 @@ function Conversation({
         ...lead,
         natv_username: lead.natv_username || 'Não gerado',
         natv_password: lead.natv_password || '••••••••',
-        chosen_app: lead.chosen_app || 'WATCH HUB',
-        email: lead.email || `${cleanPhone || 'cliente'}@josebot.com`,
+        chosen_app: lead.chosen_app || 'ZUXO PLAYER',
+        email: lead.email || `${cleanPhone || 'cliente'}@sergiobot.com`,
         ai_paused: Boolean(lead.ai_paused || lead.needs_human),
       }
     : null;
@@ -338,7 +374,7 @@ function Conversation({
           <h2>{lead?.name ?? 'Cliente'}</h2>
           <p>
             <Zap size={12} />
-            {leadData?.ai_paused ? 'IA pausada · atendimento humano' : 'José ativo'}
+            {leadData?.ai_paused ? 'IA pausada · atendimento humano' : 'Sérgio ativo'}
           </p>
         </div>
         <div className="chat-header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -346,7 +382,7 @@ function Conversation({
             href={whatsappDirectLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring h-9 px-3 bg-green-600 text-white hover:bg-green-700"
+            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring h-9 px-3 bg-blue-600 text-white hover:bg-blue-700"
             title="Abrir WhatsApp"
           >
             <ExternalLink size={14} style={{ marginRight: '4px' }} /> WhatsApp
@@ -366,7 +402,7 @@ function Conversation({
             onClick={() => toggle.mutate(!leadData?.ai_paused)}
           >
             {leadData?.ai_paused ? <Play /> : <Pause />}
-            {leadData?.ai_paused ? 'Reativar José' : 'Pausar IA'}
+            {leadData?.ai_paused ? 'Reativar Sérgio' : 'Pausar IA'}
           </Button>
         </div>
       </header>
@@ -377,7 +413,12 @@ function Conversation({
         </p>
       )}
 
-      <div className="chat-messages live-message-list" role="log" aria-label="Mensagens da conversa" aria-live="polite">
+      <div
+        className="chat-messages live-message-list"
+        role="log"
+        aria-label="Mensagens da conversa"
+        aria-live="polite"
+      >
         {(messages.data ?? []).map((message, index) => {
           const mediaUrl = (message as ChatMessage & { media_url?: string }).media_url;
           return (
@@ -401,7 +442,7 @@ function Conversation({
                 {message.sender === 'jose_ai' ? (
                   <span className="message-sender">
                     <Zap size={10} />
-                    José IA
+                    Sérgio IA
                   </span>
                 ) : message.sender === 'human' ? (
                   <span className="message-sender">Você</span>
@@ -411,11 +452,11 @@ function Conversation({
                 {message.pending
                   ? ' · Enviando...'
                   : message.created_at && !Number.isNaN(Date.parse(message.created_at))
-                  ? ` · ${new Date(message.created_at).toLocaleTimeString('pt-BR', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}`
-                  : ''}
+                    ? ` · ${new Date(message.created_at).toLocaleTimeString('pt-BR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}`
+                    : ''}
               </small>
             </div>
           );
@@ -430,7 +471,7 @@ function Conversation({
 
       <form
         className="chat-composer"
-        onSubmit={event => {
+        onSubmit={(event) => {
           event.preventDefault();
           if (text.trim() && !send.isPending) send.mutate(text.trim());
         }}
@@ -439,12 +480,13 @@ function Conversation({
           aria-label="Mensagem"
           placeholder="Escreva sua resposta..."
           value={text}
-          onChange={event => setText(event.target.value)}
+          onChange={(event) => setText(event.target.value)}
           disabled={send.isPending || !token}
         />
         <Button
           type="submit"
           size="icon"
+          className="brand-button"
           aria-label="Enviar mensagem"
           title="Enviar mensagem"
           disabled={send.isPending || !text.trim() || !token}
@@ -459,11 +501,11 @@ function Conversation({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.7)',
+            backgroundColor: 'rgba(15, 23, 42, 0.45)',
             zIndex: 9999,
             display: 'flex',
             justifyContent: 'flex-end',
-            backdropFilter: 'blur(4px)',
+            backdropFilter: 'blur(3px)',
           }}
         >
           <div
@@ -471,35 +513,38 @@ function Conversation({
             style={{
               width: '420px',
               maxWidth: '100vw',
-              backgroundColor: '#0e0d14',
-              color: '#f4f4f5',
+              backgroundColor: '#ffffff',
+              color: '#0f172a',
               height: '100%',
-              paddingTop: '50px',
+              paddingTop: '36px',
               paddingLeft: '24px',
               paddingRight: '24px',
               paddingBottom: '32px',
               overflowY: 'auto',
-              borderLeft: '1px solid #27272a',
+              borderLeft: '1px solid #e2e8f0',
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px',
-              boxShadow: '-8px 0 32px rgba(0,0,0,0.8)',
+              gap: '18px',
+              boxShadow: '-8px 0 32px rgba(15, 23, 42, 0.14)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: '#fff' }}>Dados do lead</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: '#0f172a' }}>
+                Dados do lead
+              </h3>
               <button
+                type="button"
                 onClick={() => setShowInfoDrawer(false)}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#f1f5f9',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '50%',
                   width: '32px',
                   height: '32px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#a1a1aa',
+                  color: '#334155',
                   cursor: 'pointer',
                 }}
               >
@@ -510,28 +555,35 @@ function Conversation({
             {toast && (
               <div
                 style={{
-                  background: toast.type === 'error' ? '#dc2626' : '#10b981',
-                  color: '#fff',
+                  background: toast.type === 'error' ? '#dc2626' : '#059669',
+                  color: '#ffffff',
                   padding: '10px 12px',
                   borderRadius: '8px',
                   fontSize: '13px',
                   textAlign: 'center',
-                  fontWeight: 500,
+                  fontWeight: 600,
                 }}
               >
                 {toast.msg}
               </div>
             )}
 
-            <div style={{ background: '#18181b', borderRadius: '12px', padding: '16px', border: '1px solid #27272a' }}>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
+            <div
+              style={{
+                background: '#f8fafc',
+                borderRadius: '12px',
+                padding: '16px',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '8px' }}>
                 {leadData.name}
               </div>
               <span
                 style={{
                   display: 'inline-block',
-                  backgroundColor: '#3b82f6',
-                  color: '#fff',
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '3px 10px',
@@ -545,14 +597,15 @@ function Conversation({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <button
+                type="button"
                 disabled={actionLoading || toggle.isPending}
                 onClick={() => toggle.mutate(!leadData.ai_paused)}
                 style={{
-                  background: 'linear-gradient(135deg, #f97316 0%, #ec4899 100%)',
+                  background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
                   border: 'none',
                   borderRadius: '10px',
                   padding: '12px',
-                  color: '#fff',
+                  color: '#ffffff',
                   fontWeight: 600,
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -566,14 +619,15 @@ function Conversation({
                 <UserPlus size={15} /> {leadData.ai_paused ? 'Devolver pra IA' : 'Assumir Conversa'}
               </button>
               <button
+                type="button"
                 disabled={actionLoading}
                 onClick={handleResetLead}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '10px',
                   padding: '12px',
-                  color: '#f4f4f5',
+                  color: '#0f172a',
                   fontWeight: 600,
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -587,14 +641,15 @@ function Conversation({
                 <RefreshCw size={15} /> Resetar
               </button>
               <button
+                type="button"
                 disabled={actionLoading}
                 onClick={handleCreateTest}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '10px',
                   padding: '12px',
-                  color: '#f4f4f5',
+                  color: '#0f172a',
                   fontWeight: 600,
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -608,14 +663,15 @@ function Conversation({
                 <Zap size={15} /> {actionLoading ? 'Aguarde...' : 'Criar teste'}
               </button>
               <button
+                type="button"
                 disabled={actionLoading}
                 onClick={handleDeleteLead}
                 style={{
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  background: '#fef2f2',
+                  border: '1px solid #fecaca',
                   borderRadius: '10px',
                   padding: '12px',
-                  color: '#ef4444',
+                  color: '#dc2626',
                   fontWeight: 600,
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -632,39 +688,42 @@ function Conversation({
 
             <div
               style={{
-                background: '#18181b',
+                background: '#f8fafc',
                 borderRadius: '12px',
                 padding: '16px',
-                border: '1px solid #27272a',
+                border: '1px solid #e2e8f0',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '14px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#a1a1aa' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
                 <span>ESTÁGIO</span>
-                <span style={{ color: '#f4f4f5', fontWeight: 500, background: '#27272a', padding: '2px 8px', borderRadius: '4px' }}>
+                <span style={{ color: '#0f172a', fontWeight: 600, background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px' }}>
                   {leadData.stage || 'NOVO'}
                 </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#a1a1aa' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
                 <span>Usuário</span>
-                <span style={{ color: '#fff', fontFamily: 'monospace', fontWeight: 600 }}>{leadData.natv_username}</span>
+                <span style={{ color: '#0f172a', fontFamily: 'monospace', fontWeight: 600 }}>
+                  {leadData.natv_username}
+                </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#a1a1aa' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
                 <span>Senha</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ color: '#fff', fontFamily: 'monospace' }}>
+                  <span style={{ color: '#0f172a', fontFamily: 'monospace' }}>
                     {showPassword ? leadData.natv_password : '••••••••'}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     style={{
-                      background: '#27272a',
+                      background: '#e2e8f0',
                       border: 'none',
-                      color: '#a1a1aa',
+                      color: '#334155',
                       padding: '2px 6px',
                       borderRadius: '4px',
                       fontSize: '11px',
@@ -676,31 +735,32 @@ function Conversation({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#a1a1aa' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
                 <span>App</span>
-                <span style={{ color: '#fff', fontWeight: 600 }}>{leadData.chosen_app}</span>
+                <span style={{ color: '#0f172a', fontWeight: 600 }}>{leadData.chosen_app}</span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#a1a1aa' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
                 <span>Status</span>
-                <span style={{ color: leadData.ai_paused ? '#f59e0b' : '#10b981', fontWeight: 600 }}>
-                  {leadData.ai_paused ? 'Atendimento Humano' : 'Ativo (José)'}
+                <span style={{ color: leadData.ai_paused ? '#d97706' : '#059669', fontWeight: 600 }}>
+                  {leadData.ai_paused ? 'Atendimento Humano' : 'Ativo (Sérgio)'}
                 </span>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
               <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(`Usuário: ${leadData.natv_username}\nSenha: ${leadData.natv_password}`);
                   triggerToast('Dados copiados!');
                 }}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '8px',
                   padding: '10px 4px',
-                  color: '#f4f4f5',
+                  color: '#0f172a',
                   fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -713,16 +773,17 @@ function Conversation({
                 <Copy size={14} /> Copiar dados
               </button>
               <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(whatsappDirectLink);
                   triggerToast('Link copiado!');
                 }}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '8px',
                   padding: '10px 4px',
-                  color: '#f4f4f5',
+                  color: '#0f172a',
                   fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -735,13 +796,14 @@ function Conversation({
                 <ExternalLink size={14} /> Copiar link
               </button>
               <button
+                type="button"
                 onClick={() => triggerToast(`App: ${leadData.chosen_app}`)}
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '8px',
                   padding: '10px 4px',
-                  color: '#f4f4f5',
+                  color: '#0f172a',
                   fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -755,20 +817,28 @@ function Conversation({
               </button>
             </div>
 
-            <div style={{ background: '#18181b', borderRadius: '12px', padding: '16px', border: '1px solid #27272a' }}>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5', marginBottom: '10px' }}>
+            <div
+              style={{
+                background: '#f8fafc',
+                borderRadius: '12px',
+                padding: '16px',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a', marginBottom: '10px' }}>
                 Teste expirado — dar mais tempo?
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                 <button
+                  type="button"
                   disabled={actionLoading}
                   onClick={() => handleAddTime(1)}
                   style={{
-                    background: '#27272a',
+                    background: '#e2e8f0',
                     border: 'none',
                     borderRadius: '8px',
                     padding: '10px',
-                    color: '#fff',
+                    color: '#0f172a',
                     fontWeight: 600,
                     fontSize: '13px',
                     cursor: 'pointer',
@@ -777,14 +847,15 @@ function Conversation({
                   +1 h
                 </button>
                 <button
+                  type="button"
                   disabled={actionLoading}
                   onClick={() => handleAddTime(3)}
                   style={{
-                    background: '#27272a',
+                    background: '#e2e8f0',
                     border: 'none',
                     borderRadius: '8px',
                     padding: '10px',
-                    color: '#fff',
+                    color: '#0f172a',
                     fontWeight: 600,
                     fontSize: '13px',
                     cursor: 'pointer',
@@ -793,14 +864,15 @@ function Conversation({
                   +3 h
                 </button>
                 <button
+                  type="button"
                   disabled={actionLoading}
                   onClick={() => handleAddTime(6)}
                   style={{
-                    background: 'linear-gradient(135deg, #f97316 0%, #ec4899 100%)',
+                    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
                     border: 'none',
                     borderRadius: '8px',
                     padding: '10px',
-                    color: '#fff',
+                    color: '#ffffff',
                     fontWeight: 600,
                     fontSize: '13px',
                     cursor: 'pointer',
@@ -809,30 +881,32 @@ function Conversation({
                   +6 h
                 </button>
               </div>
-              <div style={{ fontSize: '11px', color: '#71717a', textAlign: 'center' }}>
+              <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center' }}>
                 até 6 h por teste · não gasta crédito
               </div>
             </div>
 
             <div
               style={{
-                background: '#18181b',
+                background: '#f8fafc',
                 borderRadius: '12px',
                 padding: '16px',
-                border: '1px solid #27272a',
+                border: '1px solid #e2e8f0',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
               }}
             >
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#71717a', letterSpacing: '0.5px' }}>LEAD</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                <span style={{ color: '#a1a1aa' }}>Telefone</span>
-                <span style={{ color: '#fff' }}>{leadData.phone}</span>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748b', letterSpacing: '0.5px' }}>
+                LEAD
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                <span style={{ color: '#a1a1aa' }}>E-mail</span>
-                <span style={{ color: '#fff' }}>{leadData.email}</span>
+                <span style={{ color: '#64748b' }}>Telefone</span>
+                <span style={{ color: '#0f172a', fontWeight: 500 }}>{leadData.phone}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
+                <span style={{ color: '#64748b' }}>E-mail</span>
+                <span style={{ color: '#0f172a', fontWeight: 500 }}>{leadData.email}</span>
               </div>
             </div>
 
@@ -841,7 +915,7 @@ function Conversation({
                 href={whatsappDirectLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none h-12 px-4 bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-900/30"
+                className="brand-button inline-flex items-center justify-center rounded-xl text-sm font-semibold h-12 px-4"
                 style={{
                   width: '100%',
                   textDecoration: 'none',
