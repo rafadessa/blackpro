@@ -9,15 +9,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { joseHead } from '@/lib/jose-head';
 
-const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 export const Route = createFileRoute('/_authenticated/gestor')({
   head: () =>
     joseHead(
       'Gestor',
-      'Escolha seu gestor de cobranças e renovações: José, Inove ou Notifique.'
+      'Escolha seu gestor de cobranças e renovações: Sérgio, Inove ou Notifique.'
     ),
   component: Manager,
 });
@@ -109,7 +110,7 @@ function Manager() {
 
         setConnectedProvider('native');
         localStorage.setItem(`jose_manager_${user.id}`, 'native');
-        toast.success('Gestor Nativo do José ativado!');
+        toast.success('Gestor Nativo do Sérgio ativado!');
         return;
       }
 
@@ -164,8 +165,8 @@ function Manager() {
         {[
           {
             id: 'native' as const,
-            name: 'Gestor Nativo do José',
-            text: 'Cobrança automática no vencimento e renovação na NATV, em um só lugar.',
+            name: 'Gestor Nativo do Sérgio',
+            text: 'Cobrança automática no vencimento e renovação no Sigma, em um só lugar.',
             icon: Zap,
           },
           {
@@ -177,7 +178,7 @@ function Manager() {
           {
             id: 'notifique' as const,
             name: 'Notifique',
-            text: 'Mantenha suas cobranças no Notifique e sincronize com o José.',
+            text: 'Mantenha suas cobranças no Notifique e sincronize com o Sérgio.',
             icon: Link2,
           },
         ].map((item) => (
@@ -205,7 +206,7 @@ function Manager() {
       <section className="manager-form">
         {loading ? (
           <div className="flex items-center gap-2 text-sm opacity-75 mb-5">
-            <Loader2 size={16} className="animate-spin" />
+            <Loader2 size={16} className="animate-spin text-blue-600" />
             Carregando configuração salva...
           </div>
         ) : (
@@ -252,13 +253,13 @@ function Manager() {
 
         <p className="form-note mb-5">
           {manager === 'native'
-            ? 'Cobranças de vencimento e renovação automática via Pix funcionam direto pelo José e NATV.'
+            ? 'Cobranças de vencimento e renovação automática via Pix funcionam direto pelo Sérgio e Sigma.'
             : manager === 'inove'
-            ? 'Ao salvar, o José valida o Workspace ID e a API Key no Gestor Inove e sincroniza cada venda automaticamente.'
-            : 'Ao salvar, o José valida sua chave no Notifique e sincroniza os vencimentos sem consumir crédito duplicado.'}
+            ? 'Ao salvar, o Sérgio valida o Workspace ID e a API Key no Gestor Inove e sincroniza cada venda automaticamente.'
+            : 'Ao salvar, o Sérgio valida sua chave no Notifique e sincroniza os vencimentos sem consumir crédito duplicado.'}
         </p>
 
-        <Button onClick={save} disabled={pending || loading}>
+        <Button className="brand-button" onClick={save} disabled={pending || loading}>
           {pending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           {pending ? 'Validando e salvando...' : 'Salvar preferência'}
         </Button>
