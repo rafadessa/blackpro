@@ -41,6 +41,7 @@ interface PanelAppsPreset {
   id: string;
   label: string;
   description: string;
+  server_host?: string;
   dns_stb?: string[];
   downloader_code?: string;
   apps: AppsConfig;
@@ -64,6 +65,7 @@ const DEVICES: { key: DeviceKey; label: string }[] = [
 ];
 
 const DEFAULT_HD_PLAYER_HOSTS = [
+  'http://bsinxx.cc',
   'http://cp04.org',
   'http://1l03.org',
   'http://kx85.org',
@@ -88,7 +90,8 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
     id: 'life_sigma',
     label: 'Life Sigma (life.sigma.vin)',
     description:
-      'Watch Hub, Sintonia, Clouddy, Black Pro (Downloader 1030537), Webplayer e DNS STB/V3.',
+      'Watch Hub, Sintonia, Clouddy, Black Pro (Downloader 1030537), Host http://bsinxx.cc, Webplayer e DNS STB/V3.',
+    server_host: 'http://bsinxx.cc',
     dns_stb: ['192.99.169.241', '51.161.11.163', '192.99.83.29'],
     downloader_code: '1030537',
     apps: {
@@ -179,13 +182,13 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
           name: 'BLACK PRO',
           logo: '',
           instructions:
-            'Instale via app Downloader usando o código 1030537 e entre com os dados de acesso.',
+            'Instale via app Downloader usando o código 1030537 e entre com usuário, senha e host http://bsinxx.cc.',
         },
         {
           name: 'SINTONIA',
           logo: '',
           instructions:
-            'Instale o Sintonia no Firestick e entre com os dados de acesso gerados.',
+            'Instale o Sintonia no Firestick e entre com usuário, senha e host http://bsinxx.cc.',
         },
       ],
       android: [
@@ -193,7 +196,7 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
           name: 'BLACK PRO',
           logo: '',
           instructions:
-            'Instale o Black Pro no Android / TV Android (Código Downloader: 1030537) e entre com os dados de acesso.',
+            'Instale o Black Pro no Android / TV Android (Código Downloader: 1030537) e entre com usuário, senha e host http://bsinxx.cc.',
         },
       ],
       ios: [
@@ -224,6 +227,7 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
     id: 'sigma_default',
     label: 'Painel Sigma Padrão',
     description: 'Apps padrão (Zuxo Player, Watch Hub, HD Player, Clouddy).',
+    server_host: 'http://cp04.org',
     apps: {
       ...EMPTY_CONFIG,
       samsung: [
@@ -308,7 +312,7 @@ function Apps() {
   const [newLogo, setNewLogo] = useState('');
   const [newInstructions, setNewInstructions] = useState('');
 
-  // Estados do Domínio / Host do HD Player
+  // Estados do Domínio / Host do Servidor
   const [availableHdHosts, setAvailableHdHosts] = useState<string[]>(
     DEFAULT_HD_PLAYER_HOSTS
   );
@@ -346,16 +350,19 @@ function Apps() {
 
         if (mounted && hdRes && hdRes.ok) {
           const hdData = await hdRes.json().catch(() => ({}));
-          const hostsList: string[] =
+          const backendHosts: string[] =
             Array.isArray(hdData.available_hosts) && hdData.available_hosts.length
               ? hdData.available_hosts
-              : DEFAULT_HD_PLAYER_HOSTS;
+              : [];
+          const mergedHosts = Array.from(
+            new Set([...DEFAULT_HD_PLAYER_HOSTS, ...backendHosts])
+          );
           const current =
-            hdData.hd_player_host || hdData.effective_host || hostsList[0];
+            hdData.hd_player_host || hdData.effective_host || mergedHosts[0];
 
-          setAvailableHdHosts(hostsList);
+          setAvailableHdHosts(mergedHosts);
           setHdHost(current);
-          setIsCustomHdHost(!hostsList.includes(current));
+          setIsCustomHdHost(!mergedHosts.includes(current));
         }
       } catch {
         if (mounted) toast.error('Falha de conexão ao buscar aplicativos.');
@@ -373,13 +380,20 @@ function Apps() {
   function applyPanelPreset() {
     const preset = PANEL_APP_PRESETS.find((p) => p.id === selectedPresetId);
     if (!preset) return;
+
     const nextConfig: AppsConfig = { ...EMPTY_CONFIG };
     (Object.keys(EMPTY_CONFIG) as DeviceKey[]).forEach((key) => {
       nextConfig[key] = [...(preset.apps[key] || [])];
     });
     setConfig(nextConfig);
+
+    if (preset.server_host) {
+      setHdHost(preset.server_host);
+      setIsCustomHdHost(!availableHdHosts.includes(preset.server_host));
+    }
+
     toast.info(
-      `Preset "${preset.label}" carregado! Revise se quiser e clique em Salvar alterações.`
+      `Preset "${preset.label}" carregado! Clique em Salvar alterações e Salvar host para aplicar no Sérgio.`
     );
   }
 
@@ -447,7 +461,7 @@ function Apps() {
   async function saveHdHost() {
     const trimmed = hdHost.trim();
     if (isCustomHdHost && !trimmed) {
-      toast.error('Digite o domínio personalizado do HD Player.');
+      toast.error('Digite o domínio personalizado do servidor.');
       return;
     }
 
@@ -466,9 +480,9 @@ function Apps() {
         const finalHost = data.effective_host || trimmed;
         setHdHost(finalHost);
         setIsCustomHdHost(!availableHdHosts.includes(finalHost));
-        toast.success('Domínio do HD Player salvo! O Sérgio já está usando.');
+        toast.success('Domínio / Host salvo! O Sérgio já está usando.');
       } else {
-        toast.error(data.error || 'Erro ao salvar domínio do HD Player.');
+        toast.error(data.error || 'Erro ao salvar domínio / host.');
       }
     } catch {
       toast.error('Erro de conexão ao salvar domínio.');
@@ -508,7 +522,7 @@ function Apps() {
         </div>
         <p className="text-xs text-slate-500">
           Trocou de painel Sigma? Selecione o servidor abaixo para carregar a lista de
-          aplicativos recomendada para todos os dispositivos de uma vez.
+          aplicativos e o host recomendados para todos os dispositivos de uma vez.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -531,8 +545,22 @@ function Apps() {
         {selectedPreset && (
           <div className="space-y-2 pt-1">
             <p className="text-xs text-blue-700">{selectedPreset.description}</p>
-            {(selectedPreset.dns_stb?.length || selectedPreset.downloader_code) && (
+            {(selectedPreset.server_host ||
+              selectedPreset.dns_stb?.length ||
+              selectedPreset.downloader_code) && (
               <div className="flex flex-wrap gap-2 text-xs">
+                {selectedPreset.server_host && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void copyText(selectedPreset.server_host!, 'Host do servidor')
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-800 hover:bg-blue-100 cursor-pointer"
+                  >
+                    Host: <strong>{selectedPreset.server_host}</strong>
+                    <Copy className="w-3 h-3" />
+                  </button>
+                )}
                 {selectedPreset.downloader_code && (
                   <button
                     type="button"
@@ -711,16 +739,16 @@ function Apps() {
             </Button>
           </div>
 
-          {/* Domínio / Host do HD Player */}
+          {/* Domínio / Host do Servidor */}
           <div className="panel p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-blue-600" />
               <strong className="text-sm text-slate-900">
-                Domínio / Host do HD Player
+                Domínio / Host do Servidor
               </strong>
             </div>
             <p className="text-xs text-slate-500">
-              Host enviado pelo Sérgio quando o cliente instala o HD Player.
+              Host enviado pelo Sérgio nos aplicativos que pedem URL/DNS do servidor (ex: Black Pro, HD Player, XCIPTV).
             </p>
             <div className="flex flex-wrap gap-2">
               <select
@@ -747,7 +775,7 @@ function Apps() {
               {isCustomHdHost && (
                 <input
                   type="url"
-                  placeholder="http://seu-dominio.org"
+                  placeholder="http://bsinxx.cc"
                   value={hdHost}
                   onChange={(e) => setHdHost(e.target.value)}
                   className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
