@@ -291,4 +291,89 @@ export function JoseAds({ token }: JoseAdsProps) {
         {(
           [
             { key: 'lead', title: 'Lead', desc: 'Dispara quando um novo cliente chama no WhatsApp de vendas.' },
-            { key: 'trial', title: 'StartTrial', desc: 'Dispara quando o teste grátis real é gerado
+            { key: 'trial', title: 'StartTrial', desc: 'Dispara quando o teste grátis real é gerado no painel.' },
+            { key: 'purchase', title: 'Purchase', desc: 'Dispara quando o pagamento Pix do plano é aprovado.' },
+          ] as const
+        ).map((item) => (
+          <label
+            key={item.key}
+            className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 cursor-pointer"
+          >
+            <div>
+              <div className="text-sm font-semibold text-slate-900">{item.title}</div>
+              <div className="text-xs text-slate-500">{item.desc}</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={form.events[item.key]}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  events: { ...form.events, [item.key]: e.target.checked },
+                })
+              }
+              className="mt-1 h-4 w-4 accent-blue-600"
+            />
+          </label>
+        ))}
+      </div>
+
+      <div className="panel rounded-xl p-4 space-y-4">
+        <h3 className="text-sm font-semibold text-blue-700 uppercase tracking-wide">
+          3. Gestor de Tráfego (opcional)
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">Nome do gestor</label>
+            <input
+              type="text"
+              placeholder="Ex: João"
+              value={form.traffic_manager_name}
+              onChange={(e) => setForm({ ...form, traffic_manager_name: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">WhatsApp do gestor</label>
+            <input
+              type="tel"
+              placeholder="Ex: 51999999999"
+              value={form.traffic_manager_whatsapp}
+              onChange={(e) => setForm({ ...form, traffic_manager_whatsapp: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={testing || !hasPixelCredentials}
+            onClick={() => void handleTestEvent()}
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+          >
+            {testing ? 'A testar...' : 'Testar evento'}
+          </button>
+          <button
+            type="button"
+            disabled={pushingBuyers || !hasPixelCredentials}
+            onClick={() => void handlePushBuyers()}
+            className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
+          >
+            {pushingBuyers ? 'A enviar...' : 'Enviar compradores ativos'}
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="brand-button rounded-lg px-5 py-2.5 text-xs font-bold disabled:opacity-50 cursor-pointer"
+        >
+          {saving ? 'A guardar...' : 'Guardar configurações'}
+        </button>
+      </div>
+    </form>
+  );
+}
