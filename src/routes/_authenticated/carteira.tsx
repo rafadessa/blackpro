@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
 import { Wallet } from 'lucide-react';
 import { JoseShell } from '@/components/jose-shell';
 import { useJose } from '@/components/jose-provider';
@@ -13,7 +12,7 @@ export const Route = createFileRoute('/_authenticated/carteira')({
   head: () =>
     joseHead(
       'Carteira',
-      'Acompanhe seu lucro, saldo e consumo do José e recarregue via Pix.'
+      'Acompanhe seu lucro, saldo e consumo do Sérgio e recarregue via Pix.'
     ),
   component: Finance,
 });
@@ -69,7 +68,7 @@ function Finance() {
               </div>
             ))}
           </div>
-          <RechargeButton className="w-full" />
+          <RechargeButton className="w-full brand-button" />
         </section>
       </div>
 
