@@ -20,7 +20,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-const API_URL = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_URL = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type ClientLink = {
   natv_username: string;
@@ -158,7 +161,7 @@ export function JoseGestorClientes() {
   // Modal de cobrança imediata (com Pix opcional)
   const [charging, setCharging] = useState<ClientLink | null>(null);
   const [chargeText, setChargeText] = useState('');
-  const [chargeAmount, setChargeAmount] = useState('29.90');
+  const [chargeAmount, setChargeAmount] = useState('20.00');
   const [chargeMonths, setChargeMonths] = useState('1');
   const [chargeScreens, setChargeScreens] = useState('1');
   const [chargeIncludePix, setChargeIncludePix] = useState(true);
@@ -256,7 +259,7 @@ export function JoseGestorClientes() {
     setFormPhone(c.whatsapp_jns ? c.whatsapp_jns.replace('@s.whatsapp.net', '') : '');
     setFormName(c.client_name || '');
     setFormPlan(c.plan_name || 'Plano Mensal');
-    setFormPrice(c.plan_price !== null && c.plan_price !== undefined ? String(c.plan_price) : '29.90');
+    setFormPrice(c.plan_price !== null && c.plan_price !== undefined ? String(c.plan_price) : '20.00');
     setFormScreens(String(c.screens || 1));
     setFormNotes(c.notes || '');
     setFormAutoAlert(c.auto_renew_alert !== false);
@@ -272,7 +275,7 @@ export function JoseGestorClientes() {
       assignedModel?.text ||
       'Oi {nome}! Passando para enviar a renovação do seu {plano} ({usuario}) no valor de R$ {valor}. Vencimento: {vencimento}.';
     setChargeText(defaultText);
-    setChargeAmount(c.plan_price ? String(c.plan_price) : '29.90');
+    setChargeAmount(c.plan_price ? String(c.plan_price) : '20.00');
     setChargeMonths('1');
     setChargeScreens(String(c.screens || 1));
     setChargeIncludePix(true);
@@ -334,7 +337,7 @@ export function JoseGestorClientes() {
           include_pix: chargeIncludePix,
           months: Number(chargeMonths) || 1,
           screens: Number(chargeScreens) || 1,
-          custom_amount: Number(String(chargeAmount).replace(',', '.')) || 29.9,
+          custom_amount: Number(String(chargeAmount).replace(',', '.')) || 20.0,
         }),
       });
       const data = await res.json();
@@ -527,7 +530,7 @@ export function JoseGestorClientes() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 bg-card">
         <div>
           <h2 className="text-base font-semibold flex items-center gap-2">
-            <Users size={18} /> José Gestor
+            <Users size={18} /> Sérgio Gestor
           </h2>
           <p className="text-xs text-muted-foreground mt-1">
             {counts.em_dia} em dia • {automaticos} vinculados • {pendentes} pendentes • Avisos:{' '}
@@ -541,24 +544,24 @@ export function JoseGestorClientes() {
           <Button
             size="sm"
             variant={tab === 'clientes' ? 'default' : 'outline'}
+            className={tab === 'clientes' ? 'brand-button' : undefined}
             onClick={() => setTab('clientes')}
-            className="gap-1.5"
           >
             <Users size={14} /> Clientes
           </Button>
           <Button
             size="sm"
             variant={tab === 'mensagens' ? 'default' : 'outline'}
+            className={tab === 'mensagens' ? 'brand-button' : undefined}
             onClick={() => setTab('mensagens')}
-            className="gap-1.5"
           >
             <MessageSquare size={14} /> Mensagens & Avisos
           </Button>
           <Button
             size="sm"
             variant={tab === 'importar' ? 'default' : 'outline'}
+            className={tab === 'importar' ? 'brand-button' : undefined}
             onClick={() => setTab('importar')}
-            className="gap-1.5"
           >
             <Download size={14} /> Importar Gestor
           </Button>
@@ -578,9 +581,9 @@ export function JoseGestorClientes() {
                 className="w-full rounded-md border bg-background pl-9 pr-3 py-2 text-sm"
               />
             </div>
-            <Button onClick={runSync} disabled={syncing} className="gap-2">
+            <Button onClick={runSync} disabled={syncing} className="brand-button gap-2">
               <RefreshCw size={15} className={syncing ? 'animate-spin' : ''} />
-              {syncing ? 'Sincronizando...' : 'Sincronizar NATV'}
+              {syncing ? 'Sincronizando...' : 'Sincronizar Sigma'}
             </Button>
           </div>
 
@@ -598,8 +601,8 @@ export function JoseGestorClientes() {
                 key={f.id}
                 size="sm"
                 variant={statusFilter === f.id ? 'default' : 'outline'}
+                className={`h-7 px-2.5 text-xs ${statusFilter === f.id ? 'brand-button' : ''}`}
                 onClick={() => setStatusFilter(f.id)}
-                className="h-7 px-2.5 text-xs"
               >
                 {f.label}
               </Button>
@@ -610,7 +613,7 @@ export function JoseGestorClientes() {
             <p className="text-sm text-muted-foreground">Carregando base do gestor...</p>
           ) : filtered.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Nenhum cliente encontrado neste filtro. Clique em "Sincronizar NATV" ou altere o filtro acima.
+              Nenhum cliente encontrado neste filtro. Clique em "Sincronizar Sigma" ou altere o filtro acima.
             </p>
           ) : (
             <div className="space-y-2">
@@ -624,16 +627,16 @@ export function JoseGestorClientes() {
                   >
                     <div className="flex items-start gap-3">
                       {c.status === 'PENDENTE' ? (
-                        <AlertCircle size={18} className="text-amber-500 mt-0.5" />
+                        <AlertCircle size={18} className="text-blue-600 mt-0.5" />
                       ) : (
-                        <CheckCircle2 size={18} className="text-emerald-500 mt-0.5" />
+                        <CheckCircle2 size={18} className="text-emerald-600 mt-0.5" />
                       )}
                       <div>
                         <p className="font-medium text-sm flex items-center gap-1.5 flex-wrap">
                           {c.client_name ? `${c.client_name} · ` : ''}
                           <span className="font-bold">{c.natv_username}</span>
                           {hasCustomBilling && (
-                            <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
+                            <span className="inline-flex items-center gap-1 rounded bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
                               <Sparkles size={10} /> Cobrança Exclusiva
                             </span>
                           )}
@@ -656,7 +659,7 @@ export function JoseGestorClientes() {
                           <BellOff size={15} />
                         </span>
                       ) : (
-                        <span title="Avisos ativos" className="text-emerald-500">
+                        <span title="Avisos ativos" className="text-emerald-600">
                           <Bell size={15} />
                         </span>
                       )}
@@ -664,8 +667,8 @@ export function JoseGestorClientes() {
                         <Button
                           size="sm"
                           variant="default"
+                          className="brand-button gap-1"
                           onClick={() => openCharge(c)}
-                          className="gap-1"
                         >
                           <Send size={13} /> Cobrar
                         </Button>
@@ -688,7 +691,7 @@ export function JoseGestorClientes() {
           <div className="rounded-lg border p-4 bg-card space-y-3">
             <div>
               <p className="font-semibold text-sm flex items-center gap-1.5">
-                <Sparkles size={15} className="text-amber-400" /> Modelos de Cobrança Personalizada
+                <Sparkles size={15} className="text-blue-600" /> Modelos de Cobrança Personalizada
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Crie cobranças personalizadas e designe exclusivamente para os clientes que desejar na ficha de cada um.
@@ -711,7 +714,7 @@ export function JoseGestorClientes() {
                       size="sm"
                       variant="ghost"
                       onClick={() => void removeCustomBillingModel(b.id)}
-                      className="text-red-400 hover:text-red-300 h-7 px-2"
+                      className="text-rose-600 hover:text-rose-700 h-7 px-2"
                     >
                       <Trash2 size={13} />
                     </Button>
@@ -735,7 +738,7 @@ export function JoseGestorClientes() {
                 onChange={(e) => setNewBillingText(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-xs"
               />
-              <Button type="button" size="sm" onClick={() => void addCustomBillingModel()} className="gap-1.5">
+              <Button type="button" size="sm" className="brand-button gap-1.5" onClick={() => void addCustomBillingModel()}>
                 <Plus size={14} /> Adicionar Modelo
               </Button>
             </div>
@@ -759,7 +762,7 @@ export function JoseGestorClientes() {
                     welcome_message: { ...prev.welcome_message, enabled: e.target.checked },
                   }))
                 }
-                className="h-5 w-5 accent-amber-500 cursor-pointer"
+                className="h-5 w-5 accent-blue-600 cursor-pointer"
               />
             </div>
 
@@ -794,7 +797,7 @@ export function JoseGestorClientes() {
                   size="sm"
                   variant="ghost"
                   onClick={handleRemoveImage}
-                  className="text-red-400 hover:text-red-300 gap-1 text-xs"
+                  className="text-rose-600 hover:text-rose-700 gap-1 text-xs"
                 >
                   <Trash2 size={13} /> Remover imagem
                 </Button>
@@ -813,16 +816,16 @@ export function JoseGestorClientes() {
           </div>
 
           {provider !== 'native' && (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-              Você está usando o gestor externo (<strong>{provider.toUpperCase()}</strong>). Enquanto ele estiver ativo na aba <strong>Gestor</strong>, o José Suporte não envia avisos de vencimento para evitar duplicidade.
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
+              Você está usando o gestor externo (<strong>{provider.toUpperCase()}</strong>). Enquanto ele estiver ativo na aba <strong>Gestor</strong>, o Sérgio Suporte não envia avisos de vencimento para evitar duplicidade.
             </div>
           )}
 
           <div className="rounded-lg border p-4 bg-card flex items-center justify-between gap-3">
             <div>
-              <p className="font-semibold text-sm">Enviar avisos de vencimento pelo José Suporte</p>
+              <p className="font-semibold text-sm">Enviar avisos de vencimento pelo Sérgio Suporte</p>
               <p className="text-xs text-muted-foreground">
-                Ative apenas se quiser que o José Gestor faça as cobranças automáticas no WhatsApp de Suporte.
+                Ative apenas se quiser que o Sérgio Gestor faça as cobranças automáticas no WhatsApp de Suporte.
               </p>
             </div>
             <input
@@ -831,7 +834,7 @@ export function JoseGestorClientes() {
               onChange={(e) =>
                 setSettings((prev) => ({ ...prev, send_renewal_alerts: e.target.checked }))
               }
-              className="h-5 w-5 accent-amber-500 cursor-pointer"
+              className="h-5 w-5 accent-blue-600 cursor-pointer"
             />
           </div>
 
@@ -842,7 +845,7 @@ export function JoseGestorClientes() {
                 <code>{'{vencimento}'}</code>, <code>{'{plano}'}</code>, <code>{'{valor}'}</code>,{' '}
                 <code>{'{telas}'}</code>
               </p>
-              <Button size="sm" onClick={() => void saveSettings()} disabled={savingSettings} className="gap-1.5">
+              <Button size="sm" className="brand-button gap-1.5" onClick={() => void saveSettings()} disabled={savingSettings}>
                 <Save size={14} /> {savingSettings ? 'Salvando...' : 'Salvar Mensagens'}
               </Button>
             </div>
@@ -864,7 +867,7 @@ export function JoseGestorClientes() {
                           },
                         }))
                       }
-                      className="accent-amber-500"
+                      className="accent-blue-600"
                     />
                     Ativo
                   </span>
@@ -894,7 +897,7 @@ export function JoseGestorClientes() {
           <div>
             <h3 className="text-sm font-semibold">Importar clientes sem duplicidade</h3>
             <p className="text-xs text-muted-foreground mt-1">
-              O José lê sua base do Gestor Inove ou Notifique e cruza automaticamente com seus clientes da NATV (por usuário e telefone) para trazer nomes, WhatsApps, planos e valores sem duplicar nada.
+              O Sérgio lê sua base do Gestor Inove ou Notifique e cruza automaticamente com seus clientes do Sigma (por usuário e telefone) para trazer nomes, WhatsApps, planos e valores sem duplicar nada.
             </p>
           </div>
 
@@ -903,6 +906,7 @@ export function JoseGestorClientes() {
               type="button"
               size="sm"
               variant={importProvider === 'inove' ? 'default' : 'outline'}
+              className={importProvider === 'inove' ? 'brand-button' : undefined}
               onClick={() => setImportProvider('inove')}
             >
               Gestor Inove
@@ -911,6 +915,7 @@ export function JoseGestorClientes() {
               type="button"
               size="sm"
               variant={importProvider === 'notifique' ? 'default' : 'outline'}
+              className={importProvider === 'notifique' ? 'brand-button' : undefined}
               onClick={() => setImportProvider('notifique')}
             >
               Gestor Notifique
@@ -945,16 +950,16 @@ export function JoseGestorClientes() {
             />
           </div>
 
-          <Button type="submit" disabled={importing} className="gap-2">
+          <Button type="submit" disabled={importing} className="brand-button gap-2">
             <Download size={15} />
-            {importing ? 'Importando e cruzando com NATV...' : 'Importar e Cruzar Clientes'}
+            {importing ? 'Importando e cruzando com Sigma...' : 'Importar e Cruzar Clientes'}
           </Button>
         </form>
       )}
 
       {/* Modal: Editar Cliente + Designar Cobrança Exclusiva */}
       {editing && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form
             onSubmit={saveClientEdit}
             className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border bg-card p-5 space-y-3"
@@ -1062,7 +1067,7 @@ export function JoseGestorClientes() {
                 type="checkbox"
                 checked={formAutoAlert}
                 onChange={(e) => setFormAutoAlert(e.target.checked)}
-                className="accent-amber-500"
+                className="accent-blue-600"
               />
               Enviar avisos automáticos de vencimento para este cliente
             </label>
@@ -1071,7 +1076,7 @@ export function JoseGestorClientes() {
               <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={savingClient}>
+              <Button type="submit" className="brand-button" disabled={savingClient}>
                 {savingClient ? 'Salvando...' : 'Salvar ficha'}
               </Button>
             </div>
@@ -1081,7 +1086,7 @@ export function JoseGestorClientes() {
 
       {/* Modal: Cobrar Cliente Agora (com Pix 1-clique) */}
       {charging && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form
             onSubmit={sendManualCharge}
             className="w-full max-w-md rounded-xl border bg-card p-5 space-y-3"
@@ -1166,7 +1171,7 @@ export function JoseGestorClientes() {
                 type="checkbox"
                 checked={chargeIncludePix}
                 onChange={(e) => setChargeIncludePix(e.target.checked)}
-                className="accent-amber-500"
+                className="accent-blue-600"
               />
               Gerar e anexar link Pix 1-clique (ativação automática)
             </label>
@@ -1175,7 +1180,7 @@ export function JoseGestorClientes() {
               <Button type="button" variant="ghost" onClick={() => setCharging(null)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={sendingCharge} className="gap-1.5">
+              <Button type="submit" disabled={sendingCharge} className="brand-button gap-1.5">
                 <Send size={14} /> {sendingCharge ? 'Enviando...' : 'Enviar Cobrança'}
               </Button>
             </div>
