@@ -28,7 +28,7 @@ type AppsConfig = Record<DeviceKey, AppItem[]>;
 
 const API_URL = (
   import.meta.env.VITE_API_URL ||
-  'https://bot-streaming-jose-api.celuyv.easypanel.host'
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
 ).replace(/\/$/, '');
 
 const DEVICES: { key: DeviceKey; label: string }[] = [
@@ -57,7 +57,7 @@ export const Route = createFileRoute('/_authenticated/apps')({
   head: () =>
     joseHead(
       'Apps e logos',
-      'Gerencie os aplicativos e a ordem usada no atendimento do José.'
+      'Gerencie os aplicativos e a ordem usada no atendimento do Sérgio.'
     ),
   component: Apps,
 });
@@ -168,7 +168,7 @@ function Apps() {
     setNewName('');
     setNewLogo('');
     setNewInstructions('');
-    toast.info('App adicionado! Clique em Salvar para aplicar no José.');
+    toast.info('App adicionado! Clique em Salvar para aplicar no Sérgio.');
   }
 
   async function saveConfig() {
@@ -184,7 +184,7 @@ function Apps() {
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success('Ordem e aplicativos salvos! O José já está usando.');
+        toast.success('Ordem e aplicativos salvos! O Sérgio já está usando.');
       } else {
         toast.error(data.error || 'Erro ao salvar aplicativos.');
       }
@@ -217,7 +217,7 @@ function Apps() {
         const finalHost = data.effective_host || trimmed;
         setHdHost(finalHost);
         setIsCustomHdHost(!availableHdHosts.includes(finalHost));
-        toast.success('Domínio do HD Player salvo! O José já está usando.');
+        toast.success('Domínio do HD Player salvo! O Sérgio já está usando.');
       } else {
         toast.error(data.error || 'Erro ao salvar domínio do HD Player.');
       }
@@ -229,18 +229,21 @@ function Apps() {
   }
 
   const currentList = config[activeDevice] || [];
+  const fieldClass =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none';
 
   return (
     <JoseShell>
       <PageHeading
         title="Apps e ordem de indicação."
-        subtitle="Escolha quais aplicativos o José indica primeiro em cada TV."
+        subtitle="Escolha quais aplicativos o Sérgio indica primeiro em cada TV."
       />
 
       <div className="flex flex-wrap gap-2 mb-6">
         {DEVICES.map((device) => (
           <Button
             key={device.key}
+            className={activeDevice === device.key ? 'brand-button' : undefined}
             variant={activeDevice === device.key ? 'default' : 'outline'}
             onClick={() => setActiveDevice(device.key)}
           >
@@ -252,7 +255,7 @@ function Apps() {
 
       {loading ? (
         <div className="panel p-8 flex items-center justify-center gap-2 text-sm opacity-75">
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
           Carregando aplicativos...
         </div>
       ) : (
@@ -260,180 +263,3 @@ function Apps() {
           <div className="panel p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <strong>
-                Ordem atual ({DEVICES.find((d) => d.key === activeDevice)?.label})
-              </strong>
-              <Button onClick={saveConfig} disabled={saving}>
-                {saving ? (
-                  <Loader2 className="w-4 h-4 animate-spin mr-1" />
-                ) : (
-                  <Save className="w-4 h-4 mr-1" />
-                )}
-                Salvar alterações
-              </Button>
-            </div>
-
-            {currentList.length === 0 ? (
-              <p className="text-sm opacity-70 py-4">
-                Nenhum app nesta lista. Adicione um abaixo.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {currentList.map((app, index) => (
-                  <div
-                    key={`${app.name}-${index}`}
-                    className="flex items-center justify-between gap-3 p-3 rounded-lg border border-white/10 bg-black/20"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-amber-400">
-                        {index + 1}º
-                      </span>
-
-                      {app.logo ? (
-                        <img
-                          src={app.logo}
-                          alt={app.name}
-                          className="w-9 h-9 rounded object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded bg-white/10 flex items-center justify-center text-xs font-bold shrink-0">
-                          {app.name.slice(0, 2)}
-                        </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm truncate">
-                          {app.name}
-                        </div>
-                        {app.instructions && (
-                          <div className="text-xs opacity-70 truncate">
-                            {app.instructions}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        disabled={index === 0}
-                        onClick={() => moveApp(index, -1)}
-                        title="Subir prioridade"
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        disabled={index === currentList.length - 1}
-                        onClick={() => moveApp(index, 1)}
-                        title="Descer prioridade"
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => removeApp(index)}
-                        title="Remover app"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-400" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="panel p-4 space-y-3">
-            <strong>Adicionar novo aplicativo</strong>
-            <div className="grid gap-3 md:grid-cols-3">
-              <input
-                type="text"
-                placeholder="Nome do app (ex: SMARTONE IPTV)"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                placeholder="URL do logo (opcional)"
-                value={newLogo}
-                onChange={(e) => setNewLogo(e.target.value)}
-                className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                placeholder="Instrução extra (ex: código Downloader)"
-                value={newInstructions}
-                onChange={(e) => setNewInstructions(e.target.value)}
-                className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-              />
-            </div>
-            <Button variant="outline" onClick={addApp}>
-              <Plus className="w-4 h-4 mr-1" />
-              Adicionar à lista
-            </Button>
-          </div>
-
-          <div className="panel p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-amber-400" />
-                <strong>Domínio / Host do HD Player</strong>
-              </div>
-              <Button onClick={saveHdHost} disabled={savingHdHost}>
-                {savingHdHost ? (
-                  <Loader2 className="w-4 h-4 animate-spin mr-1" />
-                ) : (
-                  <Save className="w-4 h-4 mr-1" />
-                )}
-                Salvar domínio
-              </Button>
-            </div>
-
-            <p className="text-xs opacity-70">
-              Escolha qual host o José vai enviar no campo XC Account do HD Player para seus clientes, ou digite seu domínio próprio.
-            </p>
-
-            <div className="grid gap-3 md:grid-cols-2">
-              <select
-                value={isCustomHdHost ? '__custom__' : hdHost}
-                onChange={(e) => {
-                  if (e.target.value === '__custom__') {
-                    setIsCustomHdHost(true);
-                    setHdHost('');
-                  } else {
-                    setIsCustomHdHost(false);
-                    setHdHost(e.target.value);
-                  }
-                }}
-                className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-              >
-                {availableHdHosts.map((host) => (
-                  <option key={host} value={host} className="bg-zinc-900 text-white">
-                    {host}
-                  </option>
-                ))}
-                <option value="__custom__" className="bg-zinc-900 text-white">
-                  Personalizado (digitar meu domínio)
-                </option>
-              </select>
-
-              {isCustomHdHost && (
-                <input
-                  type="text"
-                  placeholder="Ex: http://meudominio.org"
-                  value={hdHost}
-                  onChange={(e) => setHdHost(e.target.value)}
-                  className="w-full rounded-md border border-white/15 bg-black/30 px-3 py-2 text-sm"
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </JoseShell>
-  );
-}
