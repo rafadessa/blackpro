@@ -3,7 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Coins, Plus, RefreshCw, Search, Send, Users } from 'lucide-react';
 import { useJose } from './jose-provider';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'https://bot-streaming-jose-api.celuyv.easypanel.host').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 type SubReseller = {
   id: string;
@@ -98,24 +101,28 @@ export function JoseResellers() {
   };
 
   return (
-    <section style={{ padding: '16px', color: '#f4f4f5', maxWidth: '900px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '8px', flexWrap: 'wrap' }}>
+    <section className="max-w-4xl mx-auto p-4 text-slate-900 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Revendedores</h1>
-          <p style={{ fontSize: '12px', color: '#a1a1aa', margin: '4px 0 0' }}>
-            Seus créditos disponíveis: <strong style={{ color: '#eab308' }}>{user?.natv_credits ?? 0}</strong>
+          <h1 className="text-xl font-bold text-slate-900 m-0">Revendedores</h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Seus créditos disponíveis:{' '}
+            <strong className="text-blue-600">{user?.natv_credits ?? 0}</strong>
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
+
+        <div className="flex gap-2">
           <button
+            type="button"
             onClick={() => void refetch()}
-            style={{ background: '#18181b', border: '1px solid #27272a', color: '#f4f4f5', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
           >
             <RefreshCw size={14} /> Atualizar
           </button>
           <button
+            type="button"
             onClick={() => setShowCreate(!showCreate)}
-            style={{ background: '#eab308', border: 'none', color: '#000', fontWeight: 700, borderRadius: '8px', padding: '8px 12px', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className="brand-button inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer"
           >
             <Plus size={14} /> Nova Revenda
           </button>
@@ -123,63 +130,82 @@ export function JoseResellers() {
       </div>
 
       {feedback && (
-        <div style={{ background: feedback.type === 'error' ? '#dc2626' : '#10b981', color: '#fff', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px', fontWeight: 500 }}>
+        <div
+          className={`rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+            feedback.type === 'error'
+              ? 'border-rose-300 bg-rose-50 text-rose-700'
+              : 'border-emerald-300 bg-emerald-50 text-emerald-700'
+          }`}
+        >
           {feedback.msg}
         </div>
       )}
 
       {showCreate && (
-        <form onSubmit={handleCreateSub} style={{ background: '#18181b', border: '1px solid #27272a', borderRadius: '12px', padding: '14px', marginBottom: '14px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <form
+          onSubmit={handleCreateSub}
+          className="panel flex flex-wrap gap-2 p-3.5 rounded-xl"
+        >
           <input
             placeholder="Usuário da nova sub-revenda"
             value={newUsername}
             onChange={(e) => setNewUsername(e.target.value)}
-            style={{ flex: 1, minWidth: '180px', background: '#0e0d14', border: '1px solid #27272a', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '13px' }}
+            className="flex-1 min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            style={{ background: '#eab308', border: 'none', color: '#000', fontWeight: 700, borderRadius: '8px', padding: '10px 16px', fontSize: '13px', cursor: 'pointer' }}
+            className="brand-button rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Criando...' : 'Criar (1 crédito)'}
           </button>
         </form>
       )}
 
-      <div style={{ position: 'relative', marginBottom: '14px' }}>
-        <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#71717a' }} />
+      <div className="relative">
+        <Search
+          size={16}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+        />
         <input
           placeholder="Buscar revendedor..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ width: '100%', background: '#18181b', border: '1px solid #27272a', borderRadius: '10px', padding: '10px 12px 10px 36px', color: '#fff', fontSize: '13px' }}
+          className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
       {isPending ? (
-        <p style={{ color: '#a1a1aa', fontSize: '13px' }}>Carregando sub-revendedores...</p>
+        <p className="text-sm text-slate-500">Carregando sub-revendedores...</p>
       ) : list.length === 0 ? (
-        <p style={{ color: '#a1a1aa', fontSize: '13px' }}>Nenhum sub-revendedor encontrado.</p>
+        <p className="text-sm text-slate-500">Nenhum sub-revendedor encontrado.</p>
       ) : (
-        <div style={{ display: 'grid', gap: '10px' }}>
+        <div className="grid gap-2.5">
           {list.map((sub) => (
-            <div key={sub.id} style={{ background: '#18181b', border: '1px solid #27272a', borderRadius: '12px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div
+              key={sub.id}
+              className="panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5"
+            >
               <div>
-                <div style={{ fontWeight: 700, fontSize: '15px', color: '#fff' }}>{sub.username}</div>
-                <div style={{ display: 'flex', gap: '14px', marginTop: '6px', fontSize: '12px', color: '#a1a1aa' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Users size={13} color="#eab308" /> {sub.active_clients} ativos / {sub.total_clients} total
+                <div className="font-bold text-sm text-slate-900">{sub.username}</div>
+                <div className="flex flex-wrap gap-3.5 mt-1.5 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <Users size={13} className="text-blue-600" />
+                    {sub.active_clients} ativos / {sub.total_clients} total
                   </span>
                   {sub.credits !== null && (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Coins size={13} color="#eab308" /> {sub.credits} créditos
+                    <span className="inline-flex items-center gap-1">
+                      <Coins size={13} className="text-blue-600" />
+                      {sub.credits} créditos
                     </span>
                   )}
                 </div>
               </div>
+
               <button
+                type="button"
                 onClick={() => setSelectedSub(sub)}
-                style={{ background: '#eab308', border: 'none', color: '#000', fontWeight: 700, borderRadius: '8px', padding: '8px 14px', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                className="brand-button inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer"
               >
                 <Send size={13} /> Enviar Créditos
               </button>
@@ -189,10 +215,15 @@ export function JoseResellers() {
       )}
 
       {selectedSub && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '16px' }}>
-          <form onSubmit={handleSendCredits} style={{ background: '#18181b', border: '1px solid #27272a', borderRadius: '14px', padding: '20px', width: '100%', maxWidth: '360px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>Enviar créditos para {selectedSub.username}</h3>
-            <p style={{ margin: 0, fontSize: '12px', color: '#a1a1aa' }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
+          <form
+            onSubmit={handleSendCredits}
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl space-y-3"
+          >
+            <h3 className="m-0 text-base font-bold text-slate-900">
+              Enviar créditos para {selectedSub.username}
+            </h3>
+            <p className="m-0 text-xs text-slate-500">
               Mínimo: 4 créditos (se o revendedor tiver 1 crédito) ou 5 créditos nos demais casos.
             </p>
             <input
@@ -200,13 +231,21 @@ export function JoseResellers() {
               min={4}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              style={{ background: '#0e0d14', border: '1px solid #27272a', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '14px' }}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
             />
-            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={() => setSelectedSub(null)} style={{ background: '#27272a', border: 'none', color: '#fff', borderRadius: '8px', padding: '8px 14px', fontSize: '13px', cursor: 'pointer' }}>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setSelectedSub(null)}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
                 Cancelar
               </button>
-              <button type="submit" disabled={loading} style={{ background: '#eab308', border: 'none', color: '#000', fontWeight: 700, borderRadius: '8px', padding: '8px 16px', fontSize: '13px', cursor: 'pointer' }}>
+              <button
+                type="submit"
+                disabled={loading}
+                className="brand-button rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+              >
                 {loading ? 'Enviando...' : 'Confirmar envio'}
               </button>
             </div>
