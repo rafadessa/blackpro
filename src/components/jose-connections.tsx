@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { KeyRound, ArrowUpRight, ShieldCheck, CheckCircle2, Headphones } from 'lucide-react';
+import { KeyRound, ArrowUpRight, ShieldCheck, CheckCircle2, Headphones, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useJose } from './jose-provider';
@@ -15,8 +15,25 @@ const API_BASE = (
   'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
 ).replace(/\/$/, '');
 
+const SIGMA_PRESETS = [
+  { id: 'default', label: 'Painel Sigma Padrão', url: '' },
+  { id: 'life', label: 'Life Sigma (life.sigma.vin)', url: 'https://life.sigma.vin' },
+  { id: 'custom', label: 'Outro Painel Sigma (URL personalizada)', url: '' },
+] as const;
+
+type PresetId = (typeof SIGMA_PRESETS)[number]['id'];
+
+function normalizeSigmaUrl(raw: string): string {
+  const clean = raw.trim().replace(/\/+$/, '');
+  if (!clean) return '';
+  const withProto = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+  return withProto.replace(/\/api\/reseller-api\/v1$/i, '');
+}
+
 export function JoseConnections({ onboarding = false }: { onboarding?: boolean }) {
   const { user, token, updateUser } = useJose();
+  const [preset, setPreset] = useState<PresetId>('default');
+  const [sigmaUrl, setSigmaUrl] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [step, setStep] = useState(1);
   const [pending, setPending] = useState(false);
@@ -34,6 +51,22 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
 
   useEffect(() => {
     if (!user) return;
+
+    // Carrega URL do painel Sigma salva
+    const savedUrl =
+      (user as any)?.sigma_base_url ||
+      localStorage.getItem(`sigma_base_url_${user.id}`) ||
+      '';
+    if (savedUrl) {
+      const normalized = normalizeSigmaUrl(savedUrl);
+      setSigmaUrl(normalized);
+      if (normalized === 'https://life.sigma.vin') {
+        setPreset('life');
+      } else {
+        setPreset('custom');
+      }
+    }
+
     const storageKey = `jose_support_whatsapp_${user.id}`;
     const fromUser = (user as any)?.support_whatsapp || '';
     const fromStorage = localStorage.getItem(storageKey) || '';
@@ -71,6 +104,18 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
     };
   }, [user, token]);
 
+  function handlePresetChange(next: PresetId) {
+    setPreset(next);
+    setError('');
+    setValidated(false);
+    const found = SIGMA_PRESETS.find((p) => p.id === next);
+    if (next === 'default') {
+      setSigmaUrl('');
+    } else if (found?.url) {
+      setSigmaUrl(found.url);
+    }
+  }
+
   async function connect(event: React.FormEvent) {
     event.preventDefault();
     if (!user || pending) return;
@@ -79,18 +124,35 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
     setValidated(false);
     try {
       const cleanToken = apiKey.trim();
+      const normalizedUrl = preset === 'default' ? '' : normalizeSigmaUrl(sigmaUrl);
+
+      if (preset === 'custom' && !normalizedUrl) {
+        throw new Error('Informe a URL do seu painel Sigma (ex: https://painel.sigma.vin).');
+      }
+
       const result = await postJoseIntegration('sigma', {
         sigma_token: cleanToken,
         natv_api_key: cleanToken,
+        ...(normalizedUrl ? { sigma_base_url: normalizedUrl } : { sigma_base_url: '' }),
       });
+
       const credits = Number(
         result['sigma_credits'] ?? result['natv_credits'] ?? result['credits']
       );
+
+      if (normalizedUrl) {
+        localStorage.setItem(`sigma_base_url_${user.id}`, normalizedUrl);
+      } else {
+        localStorage.removeItem(`sigma_base_url_${user.id}`);
+      }
+
       updateUser({
         has_sigma_token: true,
         has_natv_key: true,
         ...(Number.isFinite(credits) ? { natv_credits: credits } : {}),
-      });
+        sigma_base_url: normalizedUrl || undefined,
+      } as any);
+
       setValidated(true);
       setApiKey('');
       if (onboarding) setStep(2);
@@ -136,6 +198,7 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
   }
 
   const connected = Boolean(user?.has_sigma_token || user?.has_natv_key);
+  const activeDomain = sigmaUrl ? sigmaUrl.replace(/^https?:\/\//, '') : 'Integração Reseller API';
 
   return (
     <div className="setup-panel">
@@ -158,18 +221,20 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
             </div>
             <div>
               <h2>Painel Sigma</h2>
-              <p>Integração Reseller API</p>
+              <p>{activeDomain}</p>
             </div>
             <span className={connected ? 'success-text' : 'text-muted-foreground text-xs'}>
               {connected ? 'Conectado' : 'Não conectado'}
             </span>
           </div>
+
           {connected && (
             <p className="success-text mb-5">
               <CheckCircle2 size={14} className="inline mr-2" />
               {user?.name} · {user?.natv_credits} créditos disponíveis
             </p>
           )}
+
           {!user ? (
             <>
               <p className="form-note mb-4">
@@ -183,7 +248,40 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
               </Button>
             </>
           ) : (
-            <form onSubmit={connect}>
+            <form onSubmit={connect} className="space-y-4">
+              <div className="form-field">
+                <label htmlFor="sigma-preset">Servidor / Painel Sigma</label>
+                <select
+                  id="sigma-preset"
+                  value={preset}
+                  onChange={(e) => handlePresetChange(e.target.value as PresetId)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                >
+                  {SIGMA_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {preset !== 'default' && (
+                <div className="form-field">
+                  <label htmlFor="sigma-url" className="flex items-center gap-1.5">
+                    <Globe size={13} /> URL do Painel Sigma
+                  </label>
+                  <Input
+                    id="sigma-url"
+                    type="url"
+                    placeholder="https://life.sigma.vin"
+                    value={sigmaUrl}
+                    required
+                    readOnly={preset === 'life'}
+                    onChange={(e) => setSigmaUrl(e.target.value)}
+                  />
+                </div>
+              )}
+
               <div className="form-field">
                 <label htmlFor="sigma-key">Token da API Sigma</label>
                 <Input
@@ -196,16 +294,20 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
                   onChange={(e) => setApiKey(e.target.value)}
                 />
               </div>
-              <Button className="brand-button" type="submit" disabled={pending || !apiKey.trim()}>
-                <ShieldCheck />
-                {pending ? 'Validando painel...' : 'Validar Painel Sigma'}
-              </Button>
-              {onboarding && connected && (
-                <Button type="button" variant="outline" className="ml-3" onClick={() => setStep(2)}>
-                  Continuar
-                  <ArrowUpRight />
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button className="brand-button" type="submit" disabled={pending || !apiKey.trim()}>
+                  <ShieldCheck />
+                  {pending ? 'Validando painel...' : 'Validar Painel Sigma'}
                 </Button>
-              )}
+                {onboarding && connected && (
+                  <Button type="button" variant="outline" onClick={() => setStep(2)}>
+                    Continuar
+                    <ArrowUpRight />
+                  </Button>
+                )}
+              </div>
+
               {error && (
                 <p className="error-text mt-4" role="alert">
                   {error}
