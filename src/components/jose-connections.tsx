@@ -10,7 +10,10 @@ import { JoseWatchHub } from './jose-watch-hub';
 import { JoseMaxPlayer } from './jose-maxplayer';
 import { JoseMercadoPago } from './jose-mercadopago';
 
-const API_BASE = 'https://bot-streaming-jose-api.celuyv.easypanel.host';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  'https://bot-streaming-bot-sigma-apii.celuyv.easypanel.host'
+).replace(/\/$/, '');
 
 export function JoseConnections({ onboarding = false }: { onboarding?: boolean }) {
   const { user, token, updateUser } = useJose();
@@ -75,14 +78,24 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
     setError('');
     setValidated(false);
     try {
-      const result = await postJoseIntegration('natv', { natv_api_key: apiKey.trim() });
-      const credits = Number(result['natv_credits'] ?? result['credits']);
-      updateUser({ has_natv_key: true, ...(Number.isFinite(credits) ? { natv_credits: credits } : {}) });
+      const cleanToken = apiKey.trim();
+      const result = await postJoseIntegration('sigma', {
+        sigma_token: cleanToken,
+        natv_api_key: cleanToken,
+      });
+      const credits = Number(
+        result['sigma_credits'] ?? result['natv_credits'] ?? result['credits']
+      );
+      updateUser({
+        has_sigma_token: true,
+        has_natv_key: true,
+        ...(Number.isFinite(credits) ? { natv_credits: credits } : {}),
+      });
       setValidated(true);
       setApiKey('');
       if (onboarding) setStep(2);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível validar o painel.');
+      setError(err instanceof Error ? err.message : 'Não foi possível validar o painel Sigma.');
     } finally {
       setPending(false);
     }
@@ -122,14 +135,14 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
     }
   }
 
-  const connected = user?.has_natv_key === true;
+  const connected = Boolean(user?.has_sigma_token || user?.has_natv_key);
 
   return (
     <div className="setup-panel">
       {onboarding && (
         <div className="setup-stepper">
           <div className={`setup-step ${step === 1 ? 'active' : ''}`}>
-            <b>01</b>Painel NATV
+            <b>01</b>Painel Sigma
           </div>
           <div className={`setup-step ${step === 2 ? 'active' : ''}`}>
             <b>02</b>WhatsApp
@@ -144,8 +157,8 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
               <KeyRound size={21} />
             </div>
             <div>
-              <h2>Painel NATV</h2>
-              <p>revenda.pixbot.link</p>
+              <h2>Painel Sigma</h2>
+              <p>Integração Reseller API</p>
             </div>
             <span className={connected ? 'success-text' : 'text-muted-foreground text-xs'}>
               {connected ? 'Conectado' : 'Não conectado'}
@@ -160,9 +173,9 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
           {!user ? (
             <>
               <p className="form-note mb-4">
-                Entre na sua conta para conectar seu painel. A chave NATV fica criptografada e nunca aparece no navegador depois de salva.
+                Entre na sua conta para conectar seu painel. O token do Sigma fica protegido e nunca aparece no navegador depois de salvo.
               </p>
-              <Button asChild>
+              <Button className="brand-button" asChild>
                 <Link to="/auth">
                   Entrar e conectar
                   <ArrowUpRight />
@@ -172,20 +185,20 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
           ) : (
             <form onSubmit={connect}>
               <div className="form-field">
-                <label htmlFor="natv-key">Chave de API NATV</label>
+                <label htmlFor="sigma-key">Token da API Sigma</label>
                 <Input
-                  id="natv-key"
+                  id="sigma-key"
                   type="password"
                   autoComplete="off"
-                  placeholder="Cole sua chave de API"
+                  placeholder="Cole aqui seu Token Bearer do Sigma"
                   value={apiKey}
                   required
                   onChange={(e) => setApiKey(e.target.value)}
                 />
               </div>
-              <Button type="submit" disabled={pending || !apiKey.trim()}>
+              <Button className="brand-button" type="submit" disabled={pending || !apiKey.trim()}>
                 <ShieldCheck />
-                {pending ? 'Validando painel...' : 'Validar Painel NATV'}
+                {pending ? 'Validando painel...' : 'Validar Painel Sigma'}
               </Button>
               {onboarding && connected && (
                 <Button type="button" variant="outline" className="ml-3" onClick={() => setStep(2)}>
@@ -200,7 +213,7 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
               )}
               {validated && (
                 <p className="success-text mt-4" role="status">
-                  Painel validado com sucesso.
+                  Painel Sigma validado com sucesso.
                 </p>
               )}
             </form>
@@ -239,7 +252,7 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
                 </div>
                 <div>
                   <h2>WhatsApp de Suporte</h2>
-                  <p>Recebe alerta quando o José chamar um humano</p>
+                  <p>Recebe alerta quando o Sérgio chamar um humano</p>
                 </div>
                 {savedSupportPhone && (
                   <span className="success-text text-xs">
@@ -260,7 +273,7 @@ export function JoseConnections({ onboarding = false }: { onboarding?: boolean }
                     onChange={(e) => setSupportPhone(e.target.value)}
                   />
                 </div>
-                <Button type="submit" disabled={supportPending || !supportPhone.trim()}>
+                <Button className="brand-button" type="submit" disabled={supportPending || !supportPhone.trim()}>
                   <ShieldCheck />
                   {supportPending ? 'Salvando...' : 'Salvar WhatsApp de Suporte'}
                 </Button>
