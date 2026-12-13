@@ -10,6 +10,7 @@ import {
   Globe,
   Loader2,
   Sparkles,
+  Copy,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { JoseShell } from '@/components/jose-shell';
@@ -17,7 +18,16 @@ import { PageHeading } from '@/components/jose-common';
 import { Button } from '@/components/ui/button';
 import { joseHead } from '@/lib/jose-head';
 
-type DeviceKey = 'samsung' | 'lg' | 'roku' | 'android';
+type DeviceKey =
+  | 'samsung'
+  | 'lg'
+  | 'roku'
+  | 'vidaa'
+  | 'old_tvs'
+  | 'firestick'
+  | 'android'
+  | 'ios'
+  | 'pc_xbox';
 
 interface AppItem {
   name: string;
@@ -31,6 +41,8 @@ interface PanelAppsPreset {
   id: string;
   label: string;
   description: string;
+  dns_stb?: string[];
+  downloader_code?: string;
   apps: AppsConfig;
 }
 
@@ -43,7 +55,12 @@ const DEVICES: { key: DeviceKey; label: string }[] = [
   { key: 'samsung', label: 'Samsung' },
   { key: 'lg', label: 'LG' },
   { key: 'roku', label: 'Roku' },
-  { key: 'android', label: 'Android / TV Box' },
+  { key: 'vidaa', label: 'Sistema VIDAA' },
+  { key: 'old_tvs', label: 'TVs Antigas (TCL/Philco/Philips)' },
+  { key: 'firestick', label: 'Firestick' },
+  { key: 'android', label: 'Android / TV Android' },
+  { key: 'ios', label: 'iOS / iPhone' },
+  { key: 'pc_xbox', label: 'PC, Notebook e Xbox' },
 ];
 
 const DEFAULT_HD_PLAYER_HOSTS = [
@@ -58,16 +75,157 @@ const EMPTY_CONFIG: AppsConfig = {
   samsung: [],
   lg: [],
   roku: [],
+  vidaa: [],
+  old_tvs: [],
+  firestick: [],
   android: [],
+  ios: [],
+  pc_xbox: [],
 };
 
-// Presets de aplicativos por painel Sigma (fácil de expandir para novos painéis)
 const PANEL_APP_PRESETS: PanelAppsPreset[] = [
+  {
+    id: 'life_sigma',
+    label: 'Life Sigma (life.sigma.vin)',
+    description:
+      'Watch Hub, Sintonia, Clouddy, Black Pro (Downloader 1030537), Webplayer e DNS STB/V3.',
+    dns_stb: ['192.99.169.241', '51.161.11.163', '192.99.83.29'],
+    downloader_code: '1030537',
+    apps: {
+      samsung: [
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Baixe o Watch Hub na loja da TV Samsung e informe o código do provedor. (DNS STB/V3: 192.99.169.241 | 51.161.11.163 | 192.99.83.29)',
+        },
+        {
+          name: 'SINTONIA',
+          logo: '',
+          instructions:
+            'Baixe o Sintonia na loja da TV Samsung e entre com os dados de acesso gerados.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Baixe o Clouddy na loja da TV Samsung, crie sua conta e informe o e-mail para ativação.',
+        },
+      ],
+      lg: [
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Baixe o Watch Hub na LG Content Store e informe o código do provedor. (DNS STB/V3: 192.99.169.241 | 51.161.11.163 | 192.99.83.29)',
+        },
+        {
+          name: 'SINTONIA',
+          logo: '',
+          instructions:
+            'Baixe o Sintonia na LG Content Store e entre com os dados de acesso gerados.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Baixe o Clouddy na LG Content Store, crie sua conta e informe o e-mail para ativação.',
+        },
+      ],
+      roku: [
+        {
+          name: 'BLACK PRO',
+          logo: '',
+          instructions:
+            'Baixe o Black Pro na loja Roku e entre com os dados de acesso gerados.',
+        },
+        {
+          name: 'WATCH HUB',
+          logo: '',
+          instructions:
+            'Baixe o Watch Hub na loja Roku e informe o código do provedor.',
+        },
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Baixe o Clouddy na loja Roku, crie sua conta e informe o e-mail para ativação.',
+        },
+      ],
+      vidaa: [
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Baixe o Clouddy na loja da TV VIDAA, crie sua conta e informe o e-mail para ativação.',
+        },
+        {
+          name: 'SINTONIA',
+          logo: '',
+          instructions:
+            'Baixe o Sintonia na loja da TV VIDAA e entre com os dados de acesso gerados.',
+        },
+      ],
+      old_tvs: [
+        {
+          name: 'CLOUDDY',
+          logo: '',
+          instructions:
+            'Para TVs antigas TCL, Philco e Philips, indique apenas o Clouddy. Peça para criar a conta e enviar o e-mail.',
+        },
+      ],
+      firestick: [
+        {
+          name: 'BLACK PRO',
+          logo: '',
+          instructions:
+            'Instale via app Downloader usando o código 1030537 e entre com os dados de acesso.',
+        },
+        {
+          name: 'SINTONIA',
+          logo: '',
+          instructions:
+            'Instale o Sintonia no Firestick e entre com os dados de acesso gerados.',
+        },
+      ],
+      android: [
+        {
+          name: 'BLACK PRO',
+          logo: '',
+          instructions:
+            'Instale o Black Pro no Android / TV Android (Código Downloader: 1030537) e entre com os dados de acesso.',
+        },
+      ],
+      ios: [
+        {
+          name: 'WEBPLAYER (IOS / IPHONE)',
+          logo: '',
+          instructions:
+            'Acesse pelo navegador Safari no iPhone/iPad: http://blackweb.cc e entre com usuário e senha.',
+        },
+      ],
+      pc_xbox: [
+        {
+          name: 'WEBPLAYER 1 (PC / NOTEBOOK / XBOX)',
+          logo: '',
+          instructions:
+            'Acesse pelo navegador: http://blackweb.cc e faça login com usuário e senha.',
+        },
+        {
+          name: 'WEBPLAYER 2 (ALTERNATIVO)',
+          logo: '',
+          instructions:
+            'Link alternativo pelo navegador: http://tiktokcdn.us e faça login com usuário e senha.',
+        },
+      ],
+    },
+  },
   {
     id: 'sigma_default',
     label: 'Painel Sigma Padrão',
     description: 'Apps padrão (Zuxo Player, Watch Hub, HD Player, Clouddy).',
     apps: {
+      ...EMPTY_CONFIG,
       samsung: [
         {
           name: 'ZUXO PLAYER',
@@ -128,71 +286,6 @@ const PANEL_APP_PRESETS: PanelAppsPreset[] = [
       ],
     },
   },
-  {
-    id: 'life_sigma',
-    label: 'Life Sigma (life.sigma.vin)',
-    description: 'Preset otimizado para revendedores do painel life.sigma.vin.',
-    apps: {
-      samsung: [
-        {
-          name: 'IBO PRO PLAYER',
-          logo: '',
-          instructions: 'Baixe o IBO Pro na loja Samsung e envie o MAC e a Key.',
-        },
-        {
-          name: 'SMARTONE IPTV',
-          logo: '',
-          instructions: 'Baixe o SmartOne na loja Samsung e envie o MAC da TV.',
-        },
-        {
-          name: 'CLOUDDY',
-          logo: '',
-          instructions: 'Baixe o Clouddy, crie sua conta e informe o e-mail.',
-        },
-      ],
-      lg: [
-        {
-          name: 'IBO PRO PLAYER',
-          logo: '',
-          instructions: 'Baixe o IBO Pro na LG Content Store e envie o MAC e a Key.',
-        },
-        {
-          name: 'SMARTONE IPTV',
-          logo: '',
-          instructions: 'Baixe o SmartOne na loja LG e envie o MAC da TV.',
-        },
-        {
-          name: 'CLOUDDY',
-          logo: '',
-          instructions: 'Baixe o Clouddy, crie sua conta e informe o e-mail.',
-        },
-      ],
-      roku: [
-        {
-          name: 'IBO PRO PLAYER',
-          logo: '',
-          instructions: 'Baixe o IBO Pro na loja Roku e envie o MAC e a Key.',
-        },
-        {
-          name: 'META PLAYER',
-          logo: '',
-          instructions: 'Baixe o Meta Player na loja Roku e envie o código da tela.',
-        },
-      ],
-      android: [
-        {
-          name: 'XCIPTV PLAYER',
-          logo: '',
-          instructions: 'Baixe o XCIPTV na Play Store e informe DNS, usuário e senha.',
-        },
-        {
-          name: 'IPTV SMARTERS PRO',
-          logo: '',
-          instructions: 'Baixe o Smarters Pro e entre usando Login com API Xtream.',
-        },
-      ],
-    },
-  },
 ];
 
 export const Route = createFileRoute('/_authenticated/apps')({
@@ -207,7 +300,7 @@ export const Route = createFileRoute('/_authenticated/apps')({
 function Apps() {
   const [config, setConfig] = useState<AppsConfig>(EMPTY_CONFIG);
   const [activeDevice, setActiveDevice] = useState<DeviceKey>('samsung');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('sigma_default');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('life_sigma');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -246,7 +339,7 @@ function Apps() {
 
         const appsData = await appsRes.json();
         if (mounted && appsRes.ok && appsData.apps) {
-          setConfig(appsData.apps);
+          setConfig({ ...EMPTY_CONFIG, ...appsData.apps });
         } else if (mounted) {
           toast.error(appsData.error || 'Erro ao carregar aplicativos.');
         }
@@ -280,19 +373,18 @@ function Apps() {
   function applyPanelPreset() {
     const preset = PANEL_APP_PRESETS.find((p) => p.id === selectedPresetId);
     if (!preset) return;
-    setConfig({
-      samsung: [...preset.apps.samsung],
-      lg: [...preset.apps.lg],
-      roku: [...preset.apps.roku],
-      android: [...preset.apps.android],
+    const nextConfig: AppsConfig = { ...EMPTY_CONFIG };
+    (Object.keys(EMPTY_CONFIG) as DeviceKey[]).forEach((key) => {
+      nextConfig[key] = [...(preset.apps[key] || [])];
     });
+    setConfig(nextConfig);
     toast.info(
-      `Preset "${preset.label}" carregado! Revise se quiser e clique em Salvar para aplicar no Sérgio.`
+      `Preset "${preset.label}" carregado! Revise se quiser e clique em Salvar alterações.`
     );
   }
 
   function moveApp(index: number, direction: -1 | 1) {
-    const list = [...config[activeDevice]];
+    const list = [...(config[activeDevice] || [])];
     const target = index + direction;
     if (target < 0 || target >= list.length) return;
     [list[index], list[target]] = [list[target], list[index]];
@@ -300,7 +392,7 @@ function Apps() {
   }
 
   function removeApp(index: number) {
-    const list = config[activeDevice].filter((_, i) => i !== index);
+    const list = (config[activeDevice] || []).filter((_, i) => i !== index);
     setConfig((prev) => ({ ...prev, [activeDevice]: list }));
   }
 
@@ -319,13 +411,13 @@ function Apps() {
 
     setConfig((prev) => ({
       ...prev,
-      [activeDevice]: [...prev[activeDevice], item],
+      [activeDevice]: [...(prev[activeDevice] || []), item],
     }));
 
     setNewName('');
     setNewLogo('');
     setNewInstructions('');
-    toast.info('App adicionado! Clique em Salvar para aplicar no Sérgio.');
+    toast.info('App adicionado! Clique em Salvar alterações para aplicar no Sérgio.');
   }
 
   async function saveConfig() {
@@ -385,6 +477,15 @@ function Apps() {
     }
   }
 
+  async function copyText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copiado!`);
+    } catch {
+      toast.error('Não foi possível copiar.');
+    }
+  }
+
   const currentList = config[activeDevice] || [];
   const selectedPreset = PANEL_APP_PRESETS.find((p) => p.id === selectedPresetId);
   const fieldClass =
@@ -407,7 +508,7 @@ function Apps() {
         </div>
         <p className="text-xs text-slate-500">
           Trocou de painel Sigma? Selecione o servidor abaixo para carregar a lista de
-          aplicativos recomendada para todas as TVs de uma vez.
+          aplicativos recomendada para todos os dispositivos de uma vez.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -426,8 +527,41 @@ function Apps() {
             Aplicar preset
           </Button>
         </div>
+
         {selectedPreset && (
-          <p className="text-xs text-blue-700">{selectedPreset.description}</p>
+          <div className="space-y-2 pt-1">
+            <p className="text-xs text-blue-700">{selectedPreset.description}</p>
+            {(selectedPreset.dns_stb?.length || selectedPreset.downloader_code) && (
+              <div className="flex flex-wrap gap-2 text-xs">
+                {selectedPreset.downloader_code && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void copyText(
+                        selectedPreset.downloader_code!,
+                        'Código Downloader'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-800 hover:bg-blue-100 cursor-pointer"
+                  >
+                    Downloader Black Pro: <strong>{selectedPreset.downloader_code}</strong>
+                    <Copy className="w-3 h-3" />
+                  </button>
+                )}
+                {selectedPreset.dns_stb?.map((dns) => (
+                  <button
+                    key={dns}
+                    type="button"
+                    onClick={() => void copyText(dns, 'DNS')}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    DNS: <strong>{dns}</strong>
+                    <Copy className="w-3 h-3" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -435,11 +569,12 @@ function Apps() {
         {DEVICES.map((device) => (
           <Button
             key={device.key}
+            size="sm"
             className={activeDevice === device.key ? 'brand-button' : undefined}
             variant={activeDevice === device.key ? 'default' : 'outline'}
             onClick={() => setActiveDevice(device.key)}
           >
-            <Tv className="w-4 h-4 mr-1" />
+            <Tv className="w-3.5 h-3.5 mr-1" />
             {device.label}
           </Button>
         ))}
@@ -550,7 +685,7 @@ function Apps() {
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 type="text"
-                placeholder="Nome do app (ex: IBO PRO PLAYER)"
+                placeholder="Nome do app (ex: BLACK PRO)"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className={fieldClass}
@@ -565,7 +700,7 @@ function Apps() {
             </div>
             <textarea
               rows={2}
-              placeholder="Instruções que o Sérgio deve passar ao cliente (ex: baixar na loja e enviar MAC + Key)"
+              placeholder="Instruções que o Sérgio deve passar ao cliente (ex: Código Downloader 1030537)"
               value={newInstructions}
               onChange={(e) => setNewInstructions(e.target.value)}
               className={fieldClass}
