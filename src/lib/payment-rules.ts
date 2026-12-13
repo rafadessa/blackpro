@@ -1,0 +1,1 @@
+export function approvedRecharge(payment:{status:string;currency_id:string;transaction_amount:number}, amountCents:number){return payment.status==='approved'&&payment.currency_id==='BRL'&&Math.round(payment.transaction_amount*100)===amountCents;}

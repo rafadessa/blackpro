@@ -1,0 +1,14 @@
+CREATE TABLE public.jose_wallets (user_id uuid PRIMARY KEY, balance_cents bigint NOT NULL DEFAULT 0, recharged_cents bigint NOT NULL DEFAULT 0);
+GRANT SELECT ON public.jose_wallets TO authenticated;
+GRANT ALL ON public.jose_wallets TO service_role;
+ALTER TABLE public.jose_wallets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_wallet_read ON public.jose_wallets FOR SELECT TO authenticated USING(auth.uid()=user_id);
+CREATE TABLE public.jose_recharges (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, amount_cents integer NOT NULL, status text NOT NULL DEFAULT 'pending', mp_payment_id text UNIQUE, qr_code text, qr_image text, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.jose_recharges TO authenticated;
+GRANT ALL ON public.jose_recharges TO service_role;
+ALTER TABLE public.jose_recharges ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_recharges_read ON public.jose_recharges FOR SELECT TO authenticated USING(auth.uid()=user_id);
+CREATE INDEX jose_recharges_owner ON public.jose_recharges(user_id);
+CREATE FUNCTION public.confirm_jose_recharge(p_order uuid,p_payment text,p_amount integer) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE v_user uuid; BEGIN UPDATE public.jose_recharges SET status='paid',mp_payment_id=p_payment WHERE id=p_order AND status='pending' AND amount_cents=p_amount AND (mp_payment_id IS NULL OR mp_payment_id=p_payment) RETURNING user_id INTO v_user; IF v_user IS NULL THEN RETURN false; END IF; INSERT INTO public.jose_wallets(user_id,balance_cents,recharged_cents) VALUES(v_user,p_amount,p_amount) ON CONFLICT(user_id) DO UPDATE SET balance_cents=jose_wallets.balance_cents+EXCLUDED.balance_cents,recharged_cents=jose_wallets.recharged_cents+EXCLUDED.recharged_cents; RETURN true; END $$;
+REVOKE ALL ON FUNCTION public.confirm_jose_recharge(uuid,text,integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.confirm_jose_recharge(uuid,text,integer) TO service_role;

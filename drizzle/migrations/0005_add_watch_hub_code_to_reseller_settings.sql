@@ -1,0 +1,2 @@
+ALTER TABLE public.jose_settings ADD COLUMN watch_hub_code text;
+COMMENT ON COLUMN public.jose_settings.watch_hub_code IS 'Provider code for the reseller Watch Hub app; scoped by the existing own_settings RLS policy.';

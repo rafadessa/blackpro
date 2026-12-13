@@ -1,0 +1,69 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795226650251,
+      "tag": "0000_jose_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795226923051,
+      "tag": "0001_natv_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795229310289,
+      "tag": "0002_private_app_logos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795230382451,
+      "tag": "0003_pix_wallet",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795231668706,
+      "tag": "0004_pix_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795234345276,
+      "tag": "0005_add_watch_hub_code_to_reseller_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795234705407,
+      "tag": "0006_create_maxplayer_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795235641991,
+      "tag": "0007_create_reseller_mercadopago_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795236672028,
+      "tag": "0008_natv_login_identity",
+      "breakpoints": true
+    }
+  ]
+}

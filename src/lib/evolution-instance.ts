@@ -1,0 +1,1 @@
+export function instanceForUser(userId: string) { return `jose-${userId}`; }

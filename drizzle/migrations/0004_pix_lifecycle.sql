@@ -1,0 +1,5 @@
+ALTER TABLE public.jose_recharges ADD COLUMN live_mode boolean NOT NULL DEFAULT false;
+ALTER TABLE public.jose_recharges ADD COLUMN attempt integer NOT NULL DEFAULT 1;
+CREATE FUNCTION public.reverse_jose_recharge(p_order uuid,p_payment text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE v_user uuid; v_amount integer; BEGIN UPDATE public.jose_recharges SET status='reversed' WHERE id=p_order AND status='paid' AND mp_payment_id=p_payment RETURNING user_id,amount_cents INTO v_user,v_amount; IF v_user IS NULL THEN RETURN false; END IF; UPDATE public.jose_wallets SET balance_cents=balance_cents-v_amount,recharged_cents=recharged_cents-v_amount WHERE user_id=v_user; RETURN true; END $$;
+REVOKE ALL ON FUNCTION public.reverse_jose_recharge(uuid,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.reverse_jose_recharge(uuid,text) TO service_role;

@@ -1,0 +1,27 @@
+# José
+- [x] Corrigir a página Gestor truncada; compilação automática concluída sem erros e 17 testes de navegação e ausência de demonstração passaram.
+- [x] Corrigir os cinco cartões para POST no endereço externo já informado, com JWT e JSON; estados vêm do user sem consultas automáticas. 58 testes passaram e os cinco botões, imagem base64, persistência e erros foram conferidos no celular/computador com respostas simuladas; conexões reais aguardam acesso e credenciais inseridos pelo revendedor.
+- [x] Conectar chat ao backend externo com JWT: lista a cada 5s, mensagens a cada 4s, envio imediato com reversão em erro e pausa/reativação; 25 testes passaram e fluxo no celular/computador conferido com respostas simuladas. Entrega real no WhatsApp aguarda acesso do revendedor e conversa real; backend sem token respondeu “Token não fornecido”.
+- [x] Aceitar token e usuário do backend externo sem refresh_token ou sessão Cloud; 35 testes passaram e entrada, cabeçalho, recuperação e saída conferidos no celular e computador com o JSON informado simulado. Acesso real ainda depende da chave inserida pelo revendedor; registros e integrações Cloud não foram migrados para o backend externo.
+- [x] Corrigir URL limpa, chave sem espaços, header único e exibição da resposta bruta inválida; 11 testes passaram e envio/erro bruto conferidos na tela. Backend real retorna HTML com Cannot POST /api/auth/natv-login; acesso bem-sucedido depende de disponibilizar esse endpoint externo.
+- [x] Direcionar login à URL completa do backend José, sem chamadas alternativas; 9 testes passaram e erros conferidos na tela. O endereço real respondeu HTML em vez de JSON, impedindo validar um acesso bem-sucedido.
+- [x] Criar login no próprio José por chave NATV validada, sem perfil adicional; guardar sessão compatível com os dados protegidos existentes.
+- [x] Desativar dados demonstrativos e adicionar resumo no cabeçalho com nome NATV, créditos e carteira existentes; testes e conferência no celular concluídos.
+- [x] Consultar nome e créditos no NATV, carteira no José e mostrar VIP Ilimitado somente quando confirmado pelo painel; 50 testes passaram, sessão real e tela com resposta NATV simulada verificadas.
+- [ ] Verificar login completo com chave NATV real e confirmar disponibilidade do campo VIP — aguarda chave inserida pelo revendedor; a API documentada não fornece is_vip.
+- [x] Adicionar configuração Mercado Pago por revendedor com token criptografado, POST autenticado e confirmação persistida; testado com login real e no celular, sem ativar pagamentos de planos.
+- [x] Adicionar card MaxPlayer com logotipo oficial, token criptografado, POST autenticado, confirmação e status persistido; verificado no computador e celular.
+- [x] Adicionar card Watch Hub às conexões e testar POST com Bearer, erros e confirmação de sucesso.
+- [x] Concluir endpoint Watch Hub no próprio José: salvamento real e recuperação após recarregar verificados; acesso sem login bloqueado.
+- [x] Criar identidade visual e painel mobile-first.
+- [x] Implementar conversas, clientes, ranking, carteira e menu Mais.
+- [x] Login por e-mail e onboarding seguro, sem tabela de perfil.
+- [x] Suporte de instalação no celular (manifesto e ícones; sem modo offline).
+- [x] Preparar validação NATV em https://revenda.pixbot.link, com chave por revendedor criptografada.
+- [x] Conectar Evolution API em https://bot-streaming-evolution-api.celuyv.easypanel.host — QR Code real verificado em conta temporária.
+- [ ] Validar créditos NATV de uma conta real — aguarda chave do revendedor inserida no app.
+- [ ] Atendimento automático e sincronização WhatsApp — aguarda publicação do receptor e definição dos planos/preços de venda.
+- [ ] Ativar renovação/cobrança automática e gestores externos — aguarda pagamentos e credenciais Inove/Notifique.
+- [x] Conectar Mercado Pago e implementar Pix, confirmação verificada e saldo sem duplicação.
+- [ ] Verificar um pagamento Pix completo — aguarda uma compra real feita pelo usuário e publicação para receber confirmações.
+- [x] Verificar navegação, telas, clientes e logos persistidos, QR WhatsApp e regras de pagamento.
