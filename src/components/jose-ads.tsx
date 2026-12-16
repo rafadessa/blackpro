@@ -48,6 +48,8 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
   const [todaySpend, setTodaySpend] = useState<number>(0);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [isUnlimited, setIsUnlimited] = useState<boolean>(false);
+  const [visitsToday, setVisitsToday] = useState<number>(0);
+  const [visitsMobile, setVisitsMobile] = useState<number>(0);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
@@ -100,6 +102,9 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
         }
         // Chave VIP: a API sinaliza uso ilimitado (sem cobrança e sem pausa por saldo)
         setIsUnlimited(Boolean(c.unlimited ?? data.unlimited ?? c.is_vip ?? data.is_vip));
+        // Visitas à página ponte hoje (quantas pessoas chegaram a abrir o link do anúncio)
+        setVisitsToday(Number(c.bridge_visits_today ?? data.bridge_visits_today ?? 0));
+        setVisitsMobile(Number(c.bridge_visits_mobile_today ?? data.bridge_visits_mobile_today ?? 0));
       }
     } catch {
       // Silencioso caso o backend ainda não tenha sido atualizado
@@ -353,7 +358,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
             <div className="text-[11px] font-medium text-slate-500">Saldo na Carteira</div>
             <div className="text-base font-bold text-emerald-700">
@@ -380,6 +385,11 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
                 Sync: {new Date(lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
               </div>
             )}
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+            <div className="text-[11px] font-medium text-slate-500">Visitas na Página Ponte</div>
+            <div className="text-base font-bold text-slate-900">{visitsToday}</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">{visitsMobile} pelo celular</div>
           </div>
         </div>
 
