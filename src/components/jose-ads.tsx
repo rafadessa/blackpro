@@ -47,6 +47,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
   const [bridgeUrl, setBridgeUrl] = useState<string>('');
   const [todaySpend, setTodaySpend] = useState<number>(0);
   const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [isUnlimited, setIsUnlimited] = useState<boolean>(false);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
@@ -97,6 +98,8 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
         if (data.wallet_balance !== undefined) {
           setWalletBalance(Number(data.wallet_balance || 0));
         }
+        // Chave VIP: a API sinaliza uso ilimitado (sem cobrança e sem pausa por saldo)
+        setIsUnlimited(Boolean(c.unlimited ?? data.unlimited ?? c.is_vip ?? data.is_vip));
       }
     } catch {
       // Silencioso caso o backend ainda não tenha sido atualizado
@@ -340,7 +343,9 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
           <div>
             <h2 className="text-lg font-semibold text-slate-900">🚀 Ads do {botLabel}</h2>
             <p className="text-xs text-slate-500">
-              Tráfego pronto rodando na nossa estrutura. O consumo (gasto + 15%) sai direto da sua carteira.
+              {isUnlimited
+                ? 'Tráfego pronto rodando na nossa estrutura. Sua chave é ilimitada: o consumo não sai da sua carteira.'
+                : 'Tráfego pronto rodando na nossa estrutura. O consumo (gasto + 15%) sai direto da sua carteira.'}
             </p>
           </div>
           <span className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${badge.cls}`}>
@@ -352,7 +357,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
             <div className="text-[11px] font-medium text-slate-500">Saldo na Carteira</div>
             <div className="text-base font-bold text-emerald-700">
-              R$ {walletBalance.toFixed(2).replace('.', ',')}
+              {isUnlimited ? 'Ilimitado' : `R$ ${walletBalance.toFixed(2).replace('.', ',')}`}
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
@@ -424,7 +429,9 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
             className={inputClass}
           />
           <p className="text-[11px] text-slate-500">
-            Mantenha o valor do orçamento + R$ 10,00 de reserva na carteira para o {botLabel} continuar respondendo os leads.
+            {isUnlimited
+              ? 'Chave ilimitada: não é necessário saldo na carteira para ativar ou manter a campanha.'
+              : `Mantenha o valor do orçamento + R$ 10,00 de reserva na carteira para o ${botLabel} continuar respondendo os leads.`}
           </p>
         </div>
 
