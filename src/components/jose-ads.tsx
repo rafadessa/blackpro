@@ -39,6 +39,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
   // Estados do Ads do Sérgio (Tráfego gerenciado na carteira)
   const [managedLoading, setManagedLoading] = useState(true);
   const [managedSaving, setManagedSaving] = useState(false);
+  const [syncingSpend, setSyncingSpend] = useState(false);
   const [managedFeedback, setManagedFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [managedStatus, setManagedStatus] = useState<string>('INACTIVE');
   const [adsWhatsapp, setAdsWhatsapp] = useState<string>('');
@@ -46,6 +47,8 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
   const [bridgeUrl, setBridgeUrl] = useState<string>('');
   const [todaySpend, setTodaySpend] = useState<number>(0);
   const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
+  const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
   const [form, setForm] = useState<AdsConfigForm>({
@@ -72,10 +75,13 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
     localStorage.getItem('sergio_token') ||
     '';
 
-  async function loadManagedAds() {
-    setManagedLoading(true);
+  async function loadManagedAds(forceSync = false) {
+    if (forceSync) setSyncingSpend(true);
+    else setManagedLoading(true);
+
     try {
-      const res = await fetch(`${API_URL}/api/ads/managed`, {
+      const qs = forceSync ? '?force=1' : '';
+      const res = await fetch(`${API_URL}/api/ads/managed${qs}`, {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       const data = await res.json();
@@ -85,7 +91,9 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
         setAdsWhatsapp(c.ads_whatsapp || data.ads_whatsapp || '');
         setDailyBudget(String(c.daily_budget || 30));
         setBridgeUrl(c.bridge_url || data.bridge_url || '');
-        setTodaySpend(Number(c.today_spend || c.last_billed_spend || 0));
+        setTodaySpend(Number(c.today_spend ?? c.last_billed_spend ?? 0));
+        setLastSyncAt(c.last_sync_at || data.last_sync_at || null);
+        setLastSyncError(c.last_sync_error || data.last_sync_error || null);
         if (data.wallet_balance !== undefined) {
           setWalletBalance(Number(data.wallet_balance || 0));
         }
@@ -94,6 +102,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
       // Silencioso caso o backend ainda não tenha sido atualizado
     } finally {
       setManagedLoading(false);
+      setSyncingSpend(false);
     }
   }
 
@@ -123,7 +132,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
       }
     }
     void loadConfig();
-    void loadManagedAds();
+    void loadManagedAds(false);
   }, [authToken]);
 
   async function handleStartManaged() {
@@ -165,7 +174,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
           type: 'success',
           text: data.message || `Ads do ${botLabel} ativado com sucesso!`,
         });
-        await loadManagedAds();
+        await loadManagedAds(false);
       }
     } catch {
       setManagedFeedback({ type: 'error', text: 'Erro de conexão ao ativar anúncio.' });
@@ -190,7 +199,7 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
         setManagedFeedback({ type: 'error', text: data.error || 'Não foi possível pausar o anúncio.' });
       } else {
         setManagedFeedback({ type: 'success', text: data.message || 'Anúncio pausado na Meta.' });
-        await loadManagedAds();
+        await loadManagedAds(false);
       }
     } catch {
       setManagedFeedback({ type: 'error', text: 'Erro de conexão ao pausar anúncio.' });
@@ -347,12 +356,33 @@ export function JoseAds({ token, botLabel = 'Sérgio' }: JoseAdsProps) {
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Gasto Hoje (Meta)</div>
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-medium text-slate-500">Gasto Hoje (Meta)</span>
+              <button
+                type="button"
+                disabled={syncingSpend}
+                onClick={() => void loadManagedAds(true)}
+                className="text-[10px] font-semibold text-blue-600 hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                {syncingSpend ? 'Sincronizando...' : 'Atualizar'}
+              </button>
+            </div>
             <div className="text-base font-bold text-slate-900">
               R$ {todaySpend.toFixed(2).replace('.', ',')}
             </div>
+            {lastSyncAt && !lastSyncError && (
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                Sync: {new Date(lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              </div>
+            )}
           </div>
         </div>
+
+        {lastSyncError && (
+          <div className="p-2.5 rounded-lg text-xs border bg-amber-50 border-amber-300 text-amber-800">
+            ⚠️ {lastSyncError}
+          </div>
+        )}
 
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
